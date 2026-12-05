@@ -220,9 +220,9 @@ function qNext(){
   const others=shuffle(ALLV.filter(x=>x.ru!==cur.ru)).slice(0,3);
   const opts=shuffle([cur,...others]);
   let head;
-  if(Q.mode==='ko2ru')head=`<div class="big" style="font-size:44px">${esc(cur.ko)} ${btn(cur.ko,'ko-KR',0.85,'🔊')} ${btn(cur.ko,'ko-KR',0.5,'🐢')}</div><div class="bigp">[${esc(cur.pr)}]</div>`;
+  if(Q.mode==='ko2ru')head=`<div class="big" style="font-size:44px">${esc(cur.ko)} ${btn(cur.ko,'ko-KR',0.85,'🔊')} ${btn(cur.ko,'ko-KR',0.5,'🐢')} ${btn(cur.ru,'ru-RU',0.9,'<small>RU</small>🔈')}</div><div class="bigp">[${esc(cur.pr)}]</div>`;
   else if(Q.mode==='ru2ko')head=`<div class="big" style="font-size:36px">${esc(cur.ru)}${btn(cur.ru,'ru-RU',0.9,'<small>RU</small>🔈')}</div>`;
-  else head=`<div class="big">${btn(cur.ko,'ko-KR',0.8,'🔊 듣기 · Слушать')}</div>`;
+  else head=`<div class="big">${btn(cur.ko,'ko-KR',0.8,'🔊 듣기 · Слушать')} ${btn(cur.ru,'ru-RU',0.9,'<small>RU</small>🔈')}</div>`;
   const em=o=>`<span style="font-size:28px;margin-right:10px;vertical-align:middle">${o.e}</span>`;
   const lab=o=>Q.mode==='ru2ko'?em(o)+esc(o.ko):em(o)+esc(o.ru);
   $('#p-quiz').innerHTML=`<h2 style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>${Q.n+1} / ${N} · ⭐ ${Q.score}</span><button id="qmenu" class="chip" style="font-size:14px;padding:9px 14px">✕ 나가기 · Выйти</button></h2><div class="box">${head}</div>${opts.map((o,i)=>{const b=`<button class="opt" data-a="${o.ko===cur.ko?1:0}">${lab(o)}</button>`;const sb=Q.mode==='ru2ko'?btn(o.ko,'ko-KR',0.85,'🔊'):btn(o.ru,'ru-RU',0.9,'<small>RU</small>🔈');return `<div class="optrow">${b}${sb}</div>`}).join('')}<div id="qfb"></div>`;
