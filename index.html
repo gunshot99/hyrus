@@ -224,7 +224,7 @@ function qNext(){
   else if(Q.mode==='ru2ko')head=`<div class="big" style="font-size:36px">${cur.e}<br>${esc(cur.ru)} ${btn(cur.ru,'ru-RU',0.9,'<small>RU</small>🔈')}</div>`;
   else head=`<div class="big">${btn(cur.ko,'ko-KR',0.8,'🔊 듣기 · Слушать')}</div>`;
   const lab=o=>Q.mode==='ru2ko'?esc(o.ko):Q.mode==='listen'?`${o.e} ${esc(o.ru)}`:esc(o.ru);
-  $('#p-quiz').innerHTML=`<h2>${Q.n+1} / ${N} · ⭐ ${Q.score}</h2><div class="box">${head}</div>${opts.map((o,i)=>{const b=`<button class="opt" data-a="${o.ko===cur.ko?1:0}">${lab(o)}</button>`;return Q.mode==='ru2ko'?`<div class="optrow">${b}${btn(o.ko,'ko-KR',0.85,'🔊')}</div>`:b}).join('')}<div id="qfb"></div>`;
+  $('#p-quiz').innerHTML=`<h2>${Q.n+1} / ${N} · ⭐ ${Q.score}</h2><div class="box">${head}</div>${opts.map((o,i)=>{const b=`<button class="opt" data-a="${o.ko===cur.ko?1:0}">${lab(o)}</button>`;const sb=Q.mode==='ru2ko'?btn(o.ko,'ko-KR',0.85,'🔊'):btn(o.ru,'ru-RU',0.9,'<small>RU</small>🔈');return `<div class="optrow">${b}${sb}</div>`}).join('')}<div id="qfb"></div>`;
   if(Q.mode==='listen')setTimeout(()=>speak(cur.ko,'ko-KR',0.8),300);
 }
 $('#p-quiz').addEventListener('click',e=>{
