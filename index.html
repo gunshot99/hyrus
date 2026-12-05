@@ -47,6 +47,7 @@ h2{font-size:18px;margin:6px 0 10px}
 .bub{margin-bottom:6px;max-width:92%}.bub.l{margin-right:auto}.bub.r{margin-left:auto}
 .bub .who{font-size:12px;color:var(--sub);margin:0 6px 2px}.bub.r .who{text-align:right}
 .bub.r .card{background:#eef3ff}.bub .card{margin-bottom:4px}
+.optrow{display:flex;gap:8px;align-items:center;margin-bottom:8px}.optrow .opt{margin-bottom:0;flex:1;width:auto}
 .opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:14px;font-size:18px;margin-bottom:8px;cursor:pointer}
 .opt.right{border-color:var(--ok);background:#e9f7ef}
 .opt.wrong{border-color:var(--bad);background:#fdecec}
@@ -223,7 +224,7 @@ function qNext(){
   else if(Q.mode==='ru2ko')head=`<div class="big" style="font-size:36px">${cur.e}<br>${esc(cur.ru)} ${btn(cur.ru,'ru-RU',0.9,'<small>RU</small>🔈')}</div>`;
   else head=`<div class="big">${btn(cur.ko,'ko-KR',0.8,'🔊 듣기 · Слушать')}</div>`;
   const lab=o=>Q.mode==='ru2ko'?esc(o.ko):Q.mode==='listen'?`${o.e} ${esc(o.ru)}`:esc(o.ru);
-  $('#p-quiz').innerHTML=`<h2>${Q.n+1} / ${N} · ⭐ ${Q.score}</h2><div class="box">${head}</div>${opts.map((o,i)=>`<button class="opt" data-a="${o.ko===cur.ko?1:0}">${lab(o)}</button>`).join('')}<div id="qfb"></div>`;
+  $('#p-quiz').innerHTML=`<h2>${Q.n+1} / ${N} · ⭐ ${Q.score}</h2><div class="box">${head}</div>${opts.map((o,i)=>{const b=`<button class="opt" data-a="${o.ko===cur.ko?1:0}">${lab(o)}</button>`;return Q.mode==='ru2ko'?`<div class="optrow">${b}${btn(o.ko,'ko-KR',0.85,'🔊')}</div>`:b}).join('')}<div id="qfb"></div>`;
   if(Q.mode==='listen')setTimeout(()=>speak(cur.ko,'ko-KR',0.8),300);
 }
 $('#p-quiz').addEventListener('click',e=>{
