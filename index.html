@@ -219,8 +219,8 @@ function qNext(){
   const others=shuffle(ALLV.filter(x=>x.ru!==cur.ru)).slice(0,3);
   const opts=shuffle([cur,...others]);
   let head;
-  if(Q.mode==='ko2ru')head=`<div class="big">${cur.e}</div><div class="big" style="font-size:44px">${esc(cur.ko)}</div><div class="bigp">[${esc(cur.pr)}]</div>`;
-  else if(Q.mode==='ru2ko')head=`<div class="big" style="font-size:36px">${cur.e}<br>${esc(cur.ru)}</div>`;
+  if(Q.mode==='ko2ru')head=`<div class="big">${cur.e}</div><div class="big" style="font-size:44px">${esc(cur.ko)} ${btn(cur.ko,'ko-KR',0.85,'🔊')} ${btn(cur.ko,'ko-KR',0.5,'🐢')}</div><div class="bigp">[${esc(cur.pr)}]</div>`;
+  else if(Q.mode==='ru2ko')head=`<div class="big" style="font-size:36px">${cur.e}<br>${esc(cur.ru)} ${btn(cur.ru,'ru-RU',0.9,'<small>RU</small>🔈')}</div>`;
   else head=`<div class="big">${btn(cur.ko,'ko-KR',0.8,'🔊 듣기 · Слушать')}</div>`;
   const lab=o=>Q.mode==='ru2ko'?esc(o.ko):Q.mode==='listen'?`${o.e} ${esc(o.ru)}`:esc(o.ru);
   $('#p-quiz').innerHTML=`<h2>${Q.n+1} / ${N} · ⭐ ${Q.score}</h2><div class="box">${head}</div>${opts.map((o,i)=>`<button class="opt" data-a="${o.ko===cur.ko?1:0}">${lab(o)}</button>`).join('')}<div id="qfb"></div>`;
@@ -236,7 +236,7 @@ $('#p-quiz').addEventListener('click',e=>{
     const cur=Q.list[Q.n];
     document.querySelectorAll('#p-quiz .opt').forEach(b=>{b.disabled=true;if(b.dataset.a==='1')b.classList.add('right')});
     if(t.dataset.a==='1'){Q.score++}else t.classList.add('wrong');
-    $('#qfb').innerHTML=`<div class="card"><div class="em">${cur.e}</div><div class="tx"><div class="ko">${esc(cur.ko)}</div><div class="pr">[${esc(cur.pr)}]</div><div class="ru">${esc(cur.ru)}</div></div></div><button class="primary" id="qnext">${Q.n<Q.list.length-1?'다음 · Далее ▶':'결과 · Результат ▶'}</button>`;
+    $('#qfb').innerHTML=`${card(cur.e,cur.ko,cur.ru,cur.pr)}<button class="primary" id="qnext">${Q.n<Q.list.length-1?'다음 · Далее ▶':'결과 · Результат ▶'}</button>`;
     speak(cur.ko,'ko-KR',0.8);
   }
 });
