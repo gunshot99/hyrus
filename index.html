@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>한국어 ↔ Русский | 학교 한국어 도우미</title>
+<style>
+:root{--bg:#f6f8fc;--card:#fff;--ink:#1d2433;--sub:#5b6478;--pri:#3b6cf6;--pri2:#e8eefe;--ok:#1f9d55;--bad:#d64545;--line:#e3e8f2}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:84px}
+header{background:linear-gradient(135deg,#3b6cf6,#7a5cf0);color:#fff;padding:16px 18px}
+header h1{margin:0;font-size:22px}
+header p{margin:4px 0 0;font-size:13px;opacity:.9}
+main{max-width:860px;margin:0 auto;padding:14px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:10}
+nav button{flex:1;border:0;background:none;padding:8px 2px 10px;font-size:11px;color:var(--sub);cursor:pointer;line-height:1.3}
+nav button .i{display:block;font-size:22px}
+nav button.on{color:var(--pri);font-weight:700;background:var(--pri2)}
+.panel{display:none}.panel.on{display:block}
+h2{font-size:18px;margin:6px 0 10px}
+.note{font-size:12.5px;color:var(--sub);background:#fff8e6;border:1px solid #f3e2a8;border-radius:10px;padding:8px 10px;margin:8px 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-size:13px;cursor:pointer}
+.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.card{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.card .em{font-size:32px;min-width:42px;text-align:center}
+.card .tx{flex:1;min-width:0}
+.card .ko{font-size:20px;font-weight:700}
+.card .pr{font-size:13px;color:var(--pri)}
+.card .ru{font-size:15px;color:var(--ink)}
+.btns{display:flex;gap:6px}
+.sp{border:0;background:var(--pri2);color:var(--pri);border-radius:10px;min-width:44px;height:44px;font-size:17px;cursor:pointer}
+.sp small{font-size:10px;display:block;line-height:1}
+.sp:active{background:var(--pri);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:14px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;cursor:pointer}
+.tile:active{background:var(--pri2)}
+.tile .j{font-size:34px;font-weight:700}
+.tile .c{font-size:18px;color:var(--pri);font-weight:700}
+.tile .w{font-size:13px;margin-top:4px}
+.tile .h{font-size:11.5px;color:var(--sub);margin-top:3px}
+.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.box select{font-size:20px;padding:8px;border-radius:10px;border:1px solid var(--line);margin:4px}
+.big{font-size:64px;font-weight:700;text-align:center}
+.bigp{font-size:20px;text-align:center;color:var(--pri);font-weight:700}
+.modes{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.bub{margin-bottom:6px;max-width:92%}.bub.l{margin-right:auto}.bub.r{margin-left:auto}
+.bub .who{font-size:12px;color:var(--sub);margin:0 6px 2px}.bub.r .who{text-align:right}
+.bub.r .card{background:#eef3ff}.bub .card{margin-bottom:4px}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:14px;font-size:18px;margin-bottom:8px;cursor:pointer}
+.opt.right{border-color:var(--ok);background:#e9f7ef}
+.opt.wrong{border-color:var(--bad);background:#fdecec}
+.primary{background:var(--pri);color:#fff;border:0;border-radius:12px;padding:12px 18px;font-size:16px;cursor:pointer}
+input[type=search]{width:100%;font-size:18px;padding:12px;border-radius:12px;border:1px solid var(--line);margin-bottom:12px}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;display:none;z-index:20;max-width:90%}
+footer{max-width:860px;margin:10px auto;padding:0 14px;font-size:12px;color:var(--sub)}
+@media(min-width:700px){nav{position:static;border:0;border-bottom:1px solid var(--line)}body{padding-bottom:20px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🇰🇷 한국어 ↔ Русский 🇷🇺</h1>
+  <p>학교 한국어 도우미 · Помощник по корейскому языку в школе</p>
+</header>
+<nav id="nav"></nav>
+<main>
+  <section class="panel" id="p-hangul"></section>
+  <section class="panel" id="p-phrase"></section>
+  <section class="panel" id="p-dialog"></section>
+  <section class="panel" id="p-vocab"></section>
+  <section class="panel" id="p-quiz"></section>
+  <section class="panel" id="p-parent"></section>
+  <section class="panel" id="p-search"></section>
+</main>
+<footer>🔊 녹음된 음성을 재생하며, 음성 파일이 없는 항목은 기기의 음성 기능을 사용합니다. / Звук — из записанных файлов, иначе голос устройства.<br>※ 러시아어 발음 표기는 이해를 돕기 위한 근사치입니다. / Транскрипция приблизительная.</footer>
+<div id="toast"></div>
+
+<script src="data.js"></script>
+<script>
+const CONS=[
+["ㄱ","к / г","🎒","가방","рюкзак","между «к» и «г»"],["ㄴ","н","🦋","나비","бабочка",""],["ㄷ","т / д","🌉","다리","мост","между «т» и «д»"],["ㄹ","р / ль","📻","라디오","радио","между «р» и «л»"],["ㅁ","м","🧢","모자","шапка",""],["ㅂ","п / б","👖","바지","брюки","между «п» и «б»"],["ㅅ","с","🍎","사과","яблоко","перед и — «ш»"],["ㅇ","—","🥒","오이","огурец","в начале слога не читается; в конце — «нг»"],["ㅈ","ч / дж","🚲","자전거","велосипед","между «ч» и «дж»"],["ㅊ","чх","👗","치마","юбка","с придыханием"],["ㅋ","кх","👃","코","нос","с придыханием"],["ㅌ","тх","🐰","토끼","кролик","с придыханием"],["ㅍ","пх","🍇","포도","виноград","с придыханием"],["ㅎ","х","☁️","하늘","небо",""],
+["ㄲ","кк","🐦","까치","сорока","напряжённый, без придыхания"],["ㄸ","тт","🍓","딸기","клубника","напряжённый, без придыхания"],["ㅃ","пп","🍞","빵","хлеб","напряжённый, без придыхания"],["ㅆ","сс","🍚","쌀","рис","напряжённый, без придыхания"],["ㅉ","чч","📝","쪽지","записка","напряжённый, без придыхания"]];
+const VOW=[
+["ㅏ","а","👶","아기","малыш",""],["ㅑ","я","⚾","야구","бейсбол",""],["ㅓ","о","👩","어머니","мама","«о», рот открыт шире"],["ㅕ","ё","🦊","여우","лиса",""],["ㅗ","о","🦆","오리","утка","«о», губы трубочкой"],["ㅛ","ё","🍳","요리","готовка",""],["ㅜ","у","🥛","우유","молоко",""],["ㅠ","ю","🪟","유리","стекло",""],["ㅡ","ы","🖼️","그림","рисунок","губы не округлять"],["ㅣ","и","🦷","이","зуб",""],["ㅐ","э","🐶","개","собака",""],["ㅔ","э","🦀","게","краб",""]];
+const INI="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+const VOWL="ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ";
+const FIN={"":[0,""],"ㄱ":[1,"к"],"ㄴ":[4,"н"],"ㄹ":[8,"ль"],"ㅁ":[16,"м"],"ㅂ":[17,"п"],"ㅇ":[21,"нг"]};
+
+/* ===== 공통 ===== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',3500)}
+let voices=[];
+function loadVoices(){voices=speechSynthesis.getVoices()}
+if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+/* 미리 만든 음성 파일(audio/)이 있으면 재생, 없으면 기기 음성으로 대체 */
+function fnv(s){const b=new TextEncoder().encode(s);let h=0x811c9dc5;for(const x of b){h^=x;h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')}
+let curAudio=null;
+function speak(text,lang,rate){
+  if(curAudio){curAudio.pause();curAudio=null}
+  if('speechSynthesis' in window)speechSynthesis.cancel();
+  const a=new Audio('audio/'+lang.slice(0,2)+'_'+fnv(text)+'.mp3');
+  a.playbackRate=(rate&&rate<0.8)?0.65:1;
+  curAudio=a;
+  const fb=()=>{if(curAudio===a){curAudio=null;ttsSpeak(text,lang,rate)}};
+  a.addEventListener('error',fb);
+  const p=a.play();if(p&&p.catch)p.catch(fb);
+}
+function ttsSpeak(text,lang,rate){
+  if(!('speechSynthesis' in window)){toast('이 기기는 소리를 지원하지 않아요 / Звук не поддерживается');return}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=rate||0.85;
+  const v=voices.find(v=>v.lang.replace('_','-').toLowerCase().startsWith(lang.slice(0,2)));
+  if(v)u.voice=v;else if(voices.length)toast(lang==='ko-KR'?'한국어 음성이 설치되어 있지 않아요 / Нет корейского голоса':'Нет русского голоса');
+  speechSynthesis.speak(u);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)speak(b.dataset.say,b.dataset.lang,parseFloat(b.dataset.rate))});
+const btn=(t,l,r,label)=>`<button class="sp" data-say="${esc(t)}" data-lang="${l}" data-rate="${r}" aria-label="play">${label}</button>`;
+function card(e,ko,ru,pr){
+  return `<div class="card"><div class="em">${e}</div><div class="tx"><div class="ko">${esc(ko)}</div><div class="pr">[${esc(pr)}]</div><div class="ru">${esc(ru)}</div></div><div class="btns">${btn(ko,'ko-KR',0.85,'🔊')}${btn(ko,'ko-KR',0.5,'🐢')}${btn(ru,'ru-RU',0.9,'<small>RU</small>🔈')}</div></div>`;
+}
+
+/* ===== 탭 ===== */
+const TABS=[["hangul","🔤","한글","Хангыль"],["phrase","💬","표현","Фразы"],["dialog","🗨️","대화","Диалоги"],["vocab","🧩","단어","Слова"],["quiz","🎯","퀴즈","Квиз"],["parent","👪","학부모","Родителям"],["search","🔍","찾기","Поиск"]];
+$('#nav').innerHTML=TABS.map(t=>`<button data-tab="${t[0]}"><span class="i">${t[1]}</span>${t[2]}<br>${t[3]}</button>`).join('');
+function showTab(id){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===id));window.scrollTo(0,0)}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.tab)});
+
+/* ===== 카테고리 목록 (표현/단어/학부모) ===== */
+function listPanel(id,title,data){
+  const keys=Object.keys(data);
+  const el=$('#p-'+id);
+  el.innerHTML=`<h2>${title}</h2><div class="chips">${keys.map((k,i)=>`<button class="chip${i?'':' on'}" data-k="${i}">${k}</button>`).join('')}</div><div class="list"></div>`;
+  const draw=i=>{el.querySelector('.list').innerHTML=data[keys[i]].map(x=>card(...x)).join('');el.querySelectorAll('.chip').forEach((c,j)=>c.classList.toggle('on',j==i))};
+  el.querySelector('.chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)draw(+c.dataset.k)});
+  draw(0);
+}
+listPanel('phrase','💬 교실 표현 · Фразы для школы',PH);
+listPanel('vocab','🧩 주제별 단어 · Слова по темам',VOC);
+listPanel('parent','👪 학부모 안내 · Для родителей',PAR);
+
+/* ===== 상황별 대화 ===== */
+(function(){
+  const keys=Object.keys(DLG),el=$('#p-dialog');
+  el.innerHTML=`<h2>🗨️ 상황별 대화 · Диалоги</h2><div class="chips">${keys.map((k,i)=>`<button class="chip${i?'':' on'}" data-k="${i}">${k}</button>`).join('')}</div><div class="list"></div>`;
+  const draw=i=>{
+    const lines=DLG[keys[i]],first=lines[0][0];
+    el.querySelector('.list').innerHTML=lines.map(l=>`<div class="bub ${l[0]===first?'l':'r'}"><div class="who">${esc(l[0])}</div><div class="card"><div class="tx"><div class="ko">${esc(l[1])}</div><div class="pr">[${esc(l[3])}]</div><div class="ru">${esc(l[2])}</div></div><div class="btns">${btn(l[1],'ko-KR',0.85,'🔊')}${btn(l[1],'ko-KR',0.5,'🐢')}${btn(l[2],'ru-RU',0.9,'<small>RU</small>🔈')}</div></div></div>`).join('');
+    el.querySelectorAll('.chip').forEach((c,j)=>c.classList.toggle('on',j==i));
+  };
+  el.querySelector('.chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)draw(+c.dataset.k)});
+  draw(0);
+})();
+
+/* ===== 한글 ===== */
+function syl(i,v,f){return String.fromCharCode(0xAC00+(i*21+v)*28+f)}
+function tiles(arr,type){
+  return arr.map(x=>{
+    const [j,c,e,w,ru,h]=x;
+    const say=type==='c'?syl(INI.indexOf(j),0,0):type==='v'?syl(11,VOWL.indexOf(j),0):w;
+    return `<div class="tile" data-say="${say}" data-lang="ko-KR" data-rate="0.6"><div class="j">${j}</div><div class="c">${c}</div><div class="w">${e} ${w}<br>${ru}</div>${h?`<div class="h">${h}</div>`:''}</div>`;
+  }).join('');
+}
+(function(){
+  const el=$('#p-hangul');
+  el.innerHTML=`<h2>🔤 한글 배우기 · Учим хангыль</h2>
+  <div class="note">글자를 누르면 소리가 나요. / Нажмите на букву — услышите звук.</div>
+  <div class="note">📌 순서 / Порядок: ① 모음 → ② 자음 → ③ 글자 만들기 → ④ 겹모음 → ⑤ 받침</div>
+  <h2>① 모음 · Гласные</h2><div class="grid">${tiles(VOW,'v')}</div>
+  <h2>② 자음 · Согласные</h2><div class="grid">${tiles(CONS,'c')}</div>
+  <h2>③ 🧱 글자 만들기 · Составь слог</h2>
+  <div class="box">
+    <div class="big" id="cs">가</div><div class="bigp" id="cp">ка</div>
+    <div style="text-align:center;margin-top:8px">
+      <select id="ci">${[...INI].map((c,i)=>`<option value="${i}">${c}</option>`).join('')}</select>
+      <select id="cv">${[...VOW.map(v=>v[0])].map(c=>`<option value="${VOWL.indexOf(c)}">${c}</option>`).join('')}</select>
+      <select id="cf">${Object.keys(FIN).map(k=>`<option value="${k}">${k||'받침 없음'}</option>`).join('')}</select>
+      <button class="sp" id="cb" style="width:56px">🔊</button>
+    </div>
+  </div>
+  <h2>④ 겹모음 · Сложные гласные</h2><div class="grid">${tiles(VOW2,'v')}</div>
+  <h2>⑤ 받침 · Конечные согласные</h2><div class="note">글자 아래에 오는 자음이에요. / Согласная под гласной: 책, 산, 물…</div><div class="grid">${tiles(BATCHIM,'w')}</div>`;
+  const IC={};CONS.forEach(c=>IC[c[0]]=c[1].split(' / ')[0]);IC["ㅇ"]="";
+  const VC={};VOW.forEach(v=>VC[v[0]]=v[1]);
+  const upd=()=>{
+    const i=+$('#ci').value,v=+$('#cv').value,f=$('#cf').value;
+    const s=syl(i,v,FIN[f][0]);
+    $('#cs').textContent=s;
+    $('#cp').textContent=(IC[INI[i]]||'')+(VC[VOWL[v]]||'')+FIN[f][1];
+    return s;
+  };
+  ['ci','cv','cf'].forEach(id=>$('#'+id).addEventListener('change',()=>speak(upd(),'ko-KR',0.6)));
+  $('#cb').addEventListener('click',()=>speak(upd(),'ko-KR',0.6));
+  upd();
+})();
+
+/* ===== 퀴즈 ===== */
+const ALLV=Object.values(VOC).flat().map(x=>({e:x[0],ko:x[1],ru:x[2],pr:x[3]}));
+let Q={cat:'all'};
+function qList(){
+  const pool=Q.cat==='all'?ALLV:VOC[Q.cat].map(x=>({e:x[0],ko:x[1],ru:x[2],pr:x[3]}));
+  return shuffle(pool).slice(0,10);
+}
+function qMenu(){
+  $('#p-quiz').innerHTML=`<h2>🎯 퀴즈 · Квиз</h2><div class="box"><p>주제 · Тема<br><select id="qcat" style="width:100%;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--line)"><option value="all">🎲 전체 · Все темы</option>${Object.keys(VOC).map(k=>`<option value="${esc(k)}"${k===Q.cat?' selected':''}>${esc(k)}</option>`).join('')}</select></p><p>문제 10개 · 10 вопросов</p>
+  <button class="opt" data-m="ko2ru">🇰🇷 → 🇷🇺 한국어를 보고 러시아어 고르기<br><small>Видите корейское слово — выберите русское</small></button>
+  <button class="opt" data-m="ru2ko">🇷🇺 → 🇰🇷 러시아어를 보고 한국어 고르기<br><small>Видите русское слово — выберите корейское</small></button>
+  <button class="opt" data-m="listen">🔊 듣고 맞히기<br><small>Послушайте и выберите значение</small></button></div>`;
+}
+function qNext(){
+  const N=Q.list.length;
+  if(Q.n>=N){
+    const r=Q.score/N;
+    $('#p-quiz').innerHTML=`<h2>🎉 끝! · Готово!</h2><div class="box"><div class="big">${Q.score} / ${N}</div><p style="text-align:center">${r>=0.8?'아주 잘했어요! Отлично!':r>=0.5?'잘했어요! Хорошо!':'다시 해 봐요! Попробуем ещё раз!'}</p><div style="text-align:center"><button class="primary" id="qagain">다시 하기 · Ещё раз</button> <button class="primary" id="qmenu" style="background:#888">메뉴 · Меню</button></div></div>`;
+    return;
+  }
+  const cur=Q.list[Q.n];
+  const others=shuffle(ALLV.filter(x=>x.ru!==cur.ru)).slice(0,3);
+  const opts=shuffle([cur,...others]);
+  let head;
+  if(Q.mode==='ko2ru')head=`<div class="big">${cur.e}</div><div class="big" style="font-size:44px">${esc(cur.ko)}</div><div class="bigp">[${esc(cur.pr)}]</div>`;
+  else if(Q.mode==='ru2ko')head=`<div class="big" style="font-size:36px">${cur.e}<br>${esc(cur.ru)}</div>`;
+  else head=`<div class="big">${btn(cur.ko,'ko-KR',0.8,'🔊 듣기 · Слушать')}</div>`;
+  const lab=o=>Q.mode==='ru2ko'?esc(o.ko):Q.mode==='listen'?`${o.e} ${esc(o.ru)}`:esc(o.ru);
+  $('#p-quiz').innerHTML=`<h2>${Q.n+1} / ${N} · ⭐ ${Q.score}</h2><div class="box">${head}</div>${opts.map((o,i)=>`<button class="opt" data-a="${o.ko===cur.ko?1:0}">${lab(o)}</button>`).join('')}<div id="qfb"></div>`;
+  if(Q.mode==='listen')setTimeout(()=>speak(cur.ko,'ko-KR',0.8),300);
+}
+$('#p-quiz').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.m){Q={mode:t.dataset.m,cat:$('#qcat').value,n:0,score:0};Q.list=qList();qNext();return}
+  if(t.id==='qagain'){Q={mode:Q.mode,cat:Q.cat,n:0,score:0};Q.list=qList();qNext();return}
+  if(t.id==='qmenu'){qMenu();return}
+  if(t.id==='qnext'){Q.n++;qNext();return}
+  if(t.dataset.a!==undefined){
+    const cur=Q.list[Q.n];
+    document.querySelectorAll('#p-quiz .opt').forEach(b=>{b.disabled=true;if(b.dataset.a==='1')b.classList.add('right')});
+    if(t.dataset.a==='1'){Q.score++}else t.classList.add('wrong');
+    $('#qfb').innerHTML=`<div class="card"><div class="em">${cur.e}</div><div class="tx"><div class="ko">${esc(cur.ko)}</div><div class="pr">[${esc(cur.pr)}]</div><div class="ru">${esc(cur.ru)}</div></div></div><button class="primary" id="qnext">${Q.n<Q.list.length-1?'다음 · Далее ▶':'결과 · Результат ▶'}</button>`;
+    speak(cur.ko,'ko-KR',0.8);
+  }
+});
+qMenu();
+
+/* ===== 찾기 ===== */
+const ALL=[...Object.values(PH).flat(),...Object.values(VOC).flat(),...Object.values(PAR).flat(),...Object.values(DLG).flat().map(l=>['💬',l[1],l[2],l[3]])];
+$('#p-search').innerHTML=`<h2>🔍 찾기 · Поиск</h2><input type="search" id="q" placeholder="한국어 또는 русский слово..."><div id="sr"></div>`;
+$('#q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  if(!q){$('#sr').innerHTML='';return}
+  const r=ALL.filter(x=>x[1].toLowerCase().includes(q)||x[2].toLowerCase().includes(q)||x[3].toLowerCase().includes(q)).slice(0,40);
+  $('#sr').innerHTML=r.length?r.map(x=>card(...x)).join(''):'<p>결과 없음 · Ничего не найдено</p>';
+});
+
+showTab('hangul');
+</script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+"""
+data.js 에 있는 모든 한국어·러시아어 문장을 mp3 로 만들어 ../audio/ 에 저장합니다.
+Создаёт mp3 для всех корейских и русских фраз из data.js.
+
+사용법 / Запуск:
+    pip install edge-tts
+    python tools/make_audio.py            (이미 있는 파일은 건너뜁니다 / существующие пропускаются)
+    python tools/make_audio.py --force    (전부 다시 만들기 / пересоздать всё)
+
+파일 이름 = 언어 + '_' + 문장의 FNV-1a 해시  (index.html 의 fnv() 와 같은 규칙)
+"""
+import asyncio, json, re, sys, pathlib
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+OUT = ROOT / "audio"
+VOICES = {"ko": "ko-KR-SunHiNeural", "ru": "ru-RU-SvetlanaNeural"}
+RATE = "-10%"          # 아이들이 알아듣기 쉽게 조금 느리게 / чуть медленнее
+PARALLEL = 4
+
+
+def fnv(s: str) -> str:
+    h = 0x811C9DC5
+    for b in s.encode("utf-8"):
+        h ^= b
+        h = (h * 0x01000193) & 0xFFFFFFFF
+    return f"{h:08x}"
+
+
+def read_consts(src: str) -> dict:
+    """data.js 의 'const NAME=[...]/{...};' 를 JSON 으로 읽기."""
+    out = {}
+    for m in re.finditer(r"^const (\w+)=", src, re.M):
+        i = m.end()
+        open_c = src[i]
+        close_c = "]" if open_c == "[" else "}"
+        depth, j, in_str, esc = 0, i, False, False
+        while True:
+            c = src[j]
+            if in_str:
+                if esc:
+                    esc = False
+                elif c == "\\":
+                    esc = True
+                elif c == '"':
+                    in_str = False
+            else:
+                if c == '"':
+                    in_str = True
+                elif c == open_c:
+                    depth += 1
+                elif c == close_c:
+                    depth -= 1
+                    if depth == 0:
+                        break
+            j += 1
+        out[m.group(1)] = json.loads(src[i:j + 1])
+    return out
+
+
+def syl(i, v, f=0):
+    return chr(0xAC00 + (i * 21 + v) * 28 + f)
+
+
+INI = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"
+VOWL = "ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ"
+# index.html 의 CONS / VOW 목록 (글자만)
+CONS = "ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎㄲㄸㅃㅆㅉ"
+VOW = "ㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣㅐㅔ"
+
+
+def collect(d: dict):
+    ko, ru = set(), set()
+    for name in ("PH", "VOC", "PAR"):
+        for items in d[name].values():
+            for it in items:
+                ko.add(it[1])
+                ru.add(it[2])
+    for lines in d["DLG"].values():
+        for l in lines:
+            ko.add(l[1])
+            ru.add(l[2])
+    for c in CONS:
+        ko.add(syl(INI.index(c), 0))
+    for v in VOW + "".join(x[0] for x in d["VOW2"]):
+        ko.add(syl(11, VOWL.index(v)))
+    for b in d["BATCHIM"]:
+        ko.add(b[3])
+    return sorted(ko), sorted(ru)
+
+
+def clean(text: str, lang: str) -> str:
+    t = re.sub(r"\([^)]*\)", "", text)       # (설명) 제거
+    t = t.replace("...", "").replace("«", "").replace("»", "")
+    return re.sub(r"\s+", " ", t).strip()
+
+
+async def make_one(sem, edge_tts, lang, text, force):
+    path = OUT / f"{lang}_{fnv(text)}.mp3"
+    if path.exists() and not force:
+        return "skip"
+    spoken = clean(text, lang)
+    if not spoken:
+        return "empty"
+    async with sem:
+        for attempt in range(3):
+            try:
+                await edge_tts.Communicate(spoken, VOICES[lang], rate=RATE).save(str(path))
+                return "ok"
+            except Exception as e:  # noqa
+                err = e
+                await asyncio.sleep(2 * (attempt + 1))
+        print("FAIL", lang, text, err)
+        return "fail"
+
+
+async def main():
+    import edge_tts
+    force = "--force" in sys.argv
+    OUT.mkdir(exist_ok=True)
+    d = read_consts((ROOT / "data.js").read_text(encoding="utf-8"))
+    ko, ru = collect(d)
+    print(f"한국어 {len(ko)}개 / русских {len(ru)}")
+    sem = asyncio.Semaphore(PARALLEL)
+    jobs = [make_one(sem, edge_tts, "ko", t, force) for t in ko] + [make_one(sem, edge_tts, "ru", t, force) for t in ru]
+    res = {}
+    for n, coro in enumerate(asyncio.as_completed(jobs), 1):
+        r = await coro
+        res[r] = res.get(r, 0) + 1
+        if n % 100 == 0:
+            print(f"  {n}/{len(jobs)}  {res}")
+    print("완료 / готово:", res)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
