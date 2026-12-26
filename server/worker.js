@@ -1,4 +1,4 @@
-/* 풍선 팡! 순위 서버 (Cloudflare Worker + D1)
+/* 게임 순위 서버 (Cloudflare Worker + D1)
    필요한 연결 : D1 데이터베이스를 변수 이름 DB 로 연결
    선택 사항   : ADMIN_KEY (비밀) 를 넣으면 /admin 에서 기록을 지울 수 있음 */
 const SITE = "https://gunshot99.github.io";
@@ -19,7 +19,8 @@ const json = (o, status = 200) => new Response(JSON.stringify(o), {
     "access-control-allow-origin": SITE, "access-control-allow-methods": "GET,POST", "access-control-allow-headers": "content-type",
   },
 });
-const okLevel = l => l === 1 || l === 2 || l === 3;
+// 순위 번호 : 풍선 1~3, 기차 4~6, 나머지는 앞으로 만들 게임
+const okLevel = l => Number.isInteger(l) && l >= 1 && l <= 30;
 
 let ready = false;
 async function table(db) {
@@ -77,8 +78,10 @@ const ADMIN = `<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="
 <h1>순위 관리</h1><input id="k" type="password" placeholder="관리 비밀번호"><p id="m"></p><div id="l"></div>
 <script>
 const A=["🐯","🦊","🐰","🐻","🐼","🐱","🐶","🐸","🦁","🐵","🐧","🦄"];
-async function draw(){l.textContent="";for(const v of [1,2,3]){const t=(await (await fetch("/top?level="+v)).json()).top||[];
-const h=document.createElement("h2");h.textContent=v+"단계";const u=document.createElement("ol");l.append(h,u);
+async function draw(){l.textContent="";const G=["🎈 풍선 팡!","🚂 글자 기차"],V=[1,2,3,4,5,6,7,8,9,10,11,12];
+const all=await Promise.all(V.map(v=>fetch("/top?level="+v).then(r=>r.json())));
+for(const v of V){const t=all[v-1].top||[];if(!t.length)continue;
+const h=document.createElement("h2");h.textContent=(G[Math.ceil(v/3)-1]||"게임 "+Math.ceil(v/3))+" "+((v-1)%3+1)+"단계";const u=document.createElement("ol");l.append(h,u);
 for(const r of t){const i=document.createElement("li"),s=document.createElement("span"),b=document.createElement("button");s.textContent=A[r.animal]+" "+r.name+"  "+r.score;b.textContent="지우기";
 b.onclick=async()=>{if(!confirm(r.name+" 기록을 지울까요?"))return;const q=await fetch("/delete",{method:"POST",body:JSON.stringify({key:k.value,level:v,name:r.name,animal:r.animal})});m.textContent=q.ok?"지웠습니다.":"비밀번호가 맞지 않습니다.";if(q.ok)draw()};
 i.append(s,b);u.append(i)}}}

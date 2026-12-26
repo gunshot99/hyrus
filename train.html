@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>글자 기차 · Поезд слов | 학교 한국어 도우미</title>
+<link rel="stylesheet" href="game.css?v=2">
+<style>
+#field{position:relative;flex:1;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:6px 8px}
+#pic{font-size:min(26vw,17vh,120px);line-height:1.1}
+#rail{width:100%;display:flex;justify-content:center;border-bottom:5px solid #6d5a48;padding-bottom:5px}
+#train{display:flex;align-items:flex-end;gap:5px;animation:arrive .45s ease-out}
+#train.go{transition:transform .85s ease-in;transform:translateX(-120vw)}
+.eng{font-size:min(15.5vw,13vh,84px);line-height:1}
+.car{position:relative;width:min(16.5vw,13vh,86px);height:min(16.5vw,13vh,86px);margin-bottom:8px;border-radius:10px;background:var(--c);display:flex;align-items:center;justify-content:center}
+.car::before,.car::after{content:"";position:absolute;bottom:-9px;width:18px;height:18px;border-radius:50%;background:#17324d}
+.car::before{left:12%}.car::after{right:12%}
+.car span{width:78%;height:78%;border-radius:8px;background:#ffffffd9;display:flex;align-items:center;justify-content:center;font-size:min(10vw,7.5vh,48px);font-weight:700}
+.car.now span{outline:3px solid var(--pri)}
+.car .ghost{color:#b4c3d1}
+#blocks{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:470px}
+.block{width:min(20vw,14vh,84px);height:min(20vw,14vh,84px);border:0;border-bottom:5px solid #d9a520;border-radius:14px;background:var(--sun);font-size:min(11vw,8vh,46px);font-weight:700;padding:0;touch-action:none}
+.block.used{visibility:hidden}
+.block.no{animation:no .35s;background:#ffb3b3;border-color:var(--bad)}
+.block.hint{animation:hint .7s infinite alternate}
+@keyframes arrive{from{transform:translateX(110vw)}}
+@keyframes no{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes hint{to{transform:scale(1.13);background:#9be39b;border-color:var(--ok)}}
+@media(max-height:480px){#pic{position:absolute;left:12px;top:6px}}
+</style>
+</head>
+<body>
+<section class="screen" id="play">
+  <div class="hud">
+    <button class="x" id="quit" aria-label="나가기 · Выйти">✕</button>
+    <span class="sc" id="sc">0</span><span class="co" id="co"></span>
+    <span class="bar" id="bar"><i></i></span><span class="tm" id="tm">60</span>
+  </div>
+  <div id="field"></div>
+  <div class="ask"><button id="again" aria-label="다시 듣기 · Ещё раз">🔊</button><div id="say"></div></div>
+</section>
+
+<script src="data.js"></script>
+<script src="game-common.js?v=2"></script>
+<script>
+/* ===== 글자 기차 : 듣고 글자를 순서대로 눌러 단어 만들기 ===== */
+const CAR=["#ff9a9a","#9fd8ff","#a6e39a","#c9b5ff"];
+const CHO=[..."ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"],JUNG=[..."ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ"],JONG=["",..."ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ"];
+const split=c=>{const n=c.charCodeAt(0)-0xAC00;return[CHO[Math.floor(n/588)],JUNG[Math.floor(n%588/28)],JONG[n%28]].filter(Boolean)};
+const join=p=>p.length<2?p[0]||'':String.fromCharCode(0xAC00+(CHO.indexOf(p[0])*21+JUNG.indexOf(p[1]))*28+(p[2]?JONG.indexOf(p[2]):0));
+const hard=/[ㄳㄵㄶㄺㄻㄼㄽㄾㄿㅀㅄ]/;
+const size=(a,b)=>PICWORDS.filter(w=>w.ko.length>=a&&w.ko.length<=b);
+const POOLS=[size(2,3),size(2,4),size(1,2).filter(w=>![...w.ko].some(c=>split(c).some(j=>hard.test(j))))];
+
+function start(level){begin(level,POOLS[level-1],{wait:false,parts:[],at:0,tries:0},()=>{next();requestAnimationFrame(loop)})}
+function next(){
+  if(!G||!G.on||G.left<=0)return;
+  const cur=draw(),jamo=G.level===3;
+  /* parts : 눌러야 할 블록 순서, car : 그 블록이 들어갈 칸 */
+  G.parts=[...cur.ko].flatMap((c,i)=>(jamo?split(c):[c]).map(t=>({t,car:i})));G.at=0;G.tries=0;G.wait=false;
+  const need=G.parts.map(p=>p.t),extra=[];
+  const from=shuffle(jamo?[..."ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅎㅏㅓㅗㅜㅡㅣㅑㅕ"]:G.pool.flatMap(w=>[...w.ko]));
+  for(const t of from){if(extra.length>=(G.level===2?3:2))break;if(!need.includes(t)&&!extra.includes(t))extra.push(t)}
+  let list;do{list=shuffle([...need,...extra])}while(list.slice(0,need.length).join()===need.join());
+  $('#field').innerHTML=`<div id="pic">${cur.e}</div><div id="rail"><div id="train"><span class="eng">🚂</span>${[...cur.ko].map((c,i)=>`<span class="car" style="--c:${CAR[i]}"><span class="ghost">${G.level===1?c:''}</span></span>`).join('')}</div></div><div id="blocks">${list.map(t=>`<button class="block">${t}</button>`).join('')}</div>`;
+  mark();speak(cur.ko);
+}
+function mark(){const p=G.parts[G.at];document.querySelectorAll('.car').forEach((c,i)=>c.classList.toggle('now',!!p&&p.car===i))}
+function press(b){
+  if(!G||!G.run||!G.cur||G.wait||G.lock>0||b.classList.contains('used'))return;
+  const p=G.parts[G.at],blocks=[...document.querySelectorAll('.block')];
+  blocks.forEach(x=>x.classList.remove('hint','no'));
+  if(b.textContent!==p.t){
+    b.classList.add('no');missed(.7);
+    if(++G.tries>1)blocks.find(x=>x.textContent===p.t&&!x.classList.contains('used')).classList.add('hint');
+    return;
+  }
+  b.classList.add('used');G.at++;G.tries=0;sfx.pop(G.at);
+  const box=document.querySelectorAll('.car')[p.car].firstElementChild,done=G.parts.slice(0,G.at).filter(x=>x.car===p.car).map(x=>x.t);
+  box.className='';box.textContent=G.level===3?join(done):p.t;mark();
+  if(G.at===G.parts.length)arrive();
+}
+function arrive(){
+  const g=G,w=g.cur;g.wait=true;g.hits++;
+  if(g.clean){g.combo++;g.best=Math.max(g.best,g.combo);g.score+=g.parts.length*(g.level===3?3:5)+2*Math.min(g.combo-1,5)}else g.score+=g.parts.length*(g.level===3?1:2);
+  hud();told(w);sfx.go();speak(w.ko);
+  setTimeout(()=>{const t=$('#train');if(G===g&&t)t.classList.add('go')},350);
+  setTimeout(()=>{if(G===g&&g.on)next()},1250);
+}
+function loop(now){
+  const g=G;if(!g||!g.run||!g.on)return;
+  const dt=Math.min((now-g.last)/1000,.1);g.last=now;
+  if(!g.wait&&!clock(g,dt))return;   /* 기차가 떠나는 동안은 시간이 멈춘다 */
+  requestAnimationFrame(loop);
+}
+$('#field').addEventListener('pointerdown',e=>{const b=e.target.closest('.block');if(b){e.preventDefault();press(b)}});
+$('#field').addEventListener('click',e=>{const b=e.target.closest('.block');if(b&&e.detail===0)press(b)});
+
+setup({base:3,title:'🚂 글자 기차',lead:'소리를 듣고 글자를 순서대로 태워요<br>Послушай слово и собери его по порядку',other:['game.html','🎈 풍선 팡! · Лопни шарик'],start,
+  levels:[[1,'글자 보고 만들기','Собери по образцу'],[2,'듣고 단어 만들기','Собери слово на слух'],[3,'자음·모음 조립하기','Собери из букв']]});
+</script>
+</body>
+</html>
