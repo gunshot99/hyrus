@@ -1,6 +1,6 @@
 /* 게임 공통 : 소리, 단어, 시간, 순위표, 이니셜 */
 /* ===== 설정 : 순위 서버 주소 (비어 있으면 순위는 이 기기에만 저장) ===== */
-const API="";
+const API="https://hyrus-rank.hyrus-kids.workers.dev";
 const GAME_SEC=60;
 
 /* 그림만 보고도 뜻이 분명한 단어 (1·2단계) */
