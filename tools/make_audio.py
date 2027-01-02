@@ -16,6 +16,8 @@ OUT = ROOT / "audio"
 VOICES = {"ko": "ko-KR-SunHiNeural", "ru": "ru-RU-SvetlanaNeural"}
 RATE = "-10%"          # 아이들이 알아듣기 쉽게 조금 느리게 / чуть медленнее
 PARALLEL = 4
+# 기본 목소리로는 잘 안 들리는 단어 : (목소리, 빠르기, 읽을 글자)
+SPECIAL = {("ko", "곰"): ("ko-KR-HyunsuMultilingualNeural", "-30%", "곰.")}   # 공처럼 들려서 바꿈
 
 
 def fnv(s: str) -> str:
@@ -105,13 +107,13 @@ async def make_one(sem, edge_tts, lang, text, force):
     path = OUT / f"{lang}_{fnv(text)}.mp3"
     if path.exists() and not force:
         return "skip"
-    spoken = clean(text, lang)
+    voice, rate, spoken = SPECIAL.get((lang, text), (VOICES[lang], RATE, clean(text, lang)))
     if not spoken:
         return "empty"
     async with sem:
         for attempt in range(3):
             try:
-                await edge_tts.Communicate(spoken, VOICES[lang], rate=RATE).save(str(path))
+                await edge_tts.Communicate(spoken, voice, rate=rate).save(str(path))
                 return "ok"
             except Exception as e:  # noqa
                 err = e
