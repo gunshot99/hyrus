@@ -132,6 +132,16 @@ def check_teacher(d):
             bad.append(f"GENDER/CHILD '{k}': data.js 에 없는 문장")
         if len(v) != 2 or any(LATIN.search(x) or HANGUL.search(x) or "(" in x for x in v):
             bad.append(f"GENDER/CHILD '{k}': [여자, 남자] 두 문장을 확인")
+    words = {r[2] for v in d["VOC"].values() for r in v}
+    bad += [f"WORDPR '{r}': 단어에 한글 발음이 없음 → teacher-data.js 의 WORDPR" for r in sorted(words - set(d["WORDPR"]))]
+    for r, p in d["WORDPR"].items():
+        if r not in words:
+            bad.append(f"WORDPR '{r}': data.js 에 없는 단어")
+        ru, ko = re.findall(r"[а-яё]+", audio.clean(r, "ru").lower()), re.findall(r"[가-힣*]+", p)
+        if re.search(r"[^가-힣*, ]", p) or len(ru) != len(ko) or p.count(",") != audio.clean(r, "ru").count(","):
+            bad.append(f"WORDPR '{r}': 발음은 한글로만, 낱말 수를 맞춰서")
+        elif any(len(re.findall("[аеёиоуыэюя]", x)) > 1 and y.count("*") != 2 for x, y in zip(ru, ko) if x not in ("для",)):
+            bad.append(f"WORDPR '{r}': 낱말마다 세게 읽는 곳 * 표시 확인")
     for x in d["FAMILY"]:
         line("FAMILY", *x)
     for name, rows in d["SOS"].items():

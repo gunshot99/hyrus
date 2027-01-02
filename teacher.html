@@ -120,7 +120,7 @@ details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:
 
 <script src="visit.js?v=6d54bbbd"></script>
 <script src="data.js?v=90ac2a72"></script>
-<script src="teacher-data.js?v=97bbe822"></script>
+<script src="teacher-data.js?v=68bd82ee"></script>
 <script src="tools.js?v=0ccb6ad5"></script>
 <script>
 /* ===== 선생님용 러시아어 : 상황별 회화, 급할 때 바로 쓰기 =====
@@ -197,7 +197,7 @@ function allLines(){
   const a=[],add=(l,from,href,g)=>a.push({l,from,href,g});
   for(const [k,v] of Object.entries(SOS))for(const x of v)add(mine(x[1],x[2],x[3],x[4],x[5]),k,'',0);
   for(const t of TALK)for(const [w,l] of linesOf(t))add(l,`${t.e} ${t.t}`,'#'+t.id,w==='mine'?0:t.who==='child'?1:2);
-  for(const [n,d] of [['단어',VOC],['표현',PH],['학부모',PAR]])for(const [k,v] of Object.entries(d))for(const x of v)add({...kid(x),e:x[0]},`${n} · ${k.split(' / ')[0]}`,'',3);
+  for(const [n,d] of [['단어',VOC],['표현',PH],['학부모',PAR]])for(const [k,v] of Object.entries(d))for(const x of v)add({...kid(x),e:x[0],pr:WORDPR[x[2]]},`${n} · ${k.split(' / ')[0]}`,'',3);
   for(const [k,v] of Object.entries(DLG))for(const x of v)add(kid(x),`대화 · ${k.split(' / ')[0]}`,'',3);
   return a;
 }
