@@ -35,7 +35,7 @@ h2{font-size:18px;margin:20px 0 10px}
 #sheet[hidden]{display:none}
 #sheet .ru{font-size:clamp(25px,7.5vw,42px)}#sheet .x{position:absolute;right:8px;top:6px;border:0;background:none;width:44px;height:44px;font-size:20px}
 #sheet .pr{font-size:18px}#sheet .snd{justify-content:center;margin-top:10px}
-body.sheet #home .wrap:last-child{padding-bottom:270px}
+#home{padding-bottom:var(--sheet,0px)}
 .ru{font-weight:700;font-size:20px;line-height:1.35}
 .pr{color:var(--sub);font-size:16px;line-height:1.5}.pr b{color:var(--hit)}
 .ko{font-size:15.5px;line-height:1.45}
@@ -223,12 +223,15 @@ $('.tabs').onclick=e=>{const b=e.target.closest('button');if(b){$('#q').value=''
 document.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;S.g=b.dataset.g;save();hush();
   const t=TALK.find(x=>'#'+x.id===location.hash);if(t)scene(t);else home();
   const again=document.querySelector(`.screen.on [data-g="${S.g}"]`);if(again)again.focus({preventScroll:true})});
-function closeSheet(){$('#sheet').hidden=true;document.body.classList.remove('sheet');document.querySelectorAll('.sos .on').forEach(b=>b.classList.remove('on'))}
+/* 아래 창의 높이만큼 화면 끝에 자리를 만들어 마지막 줄까지 올려 볼 수 있게 한다 */
+const sheetRoom=()=>document.body.style.setProperty('--sheet',$('#sheet').offsetHeight+'px');
+if(window.ResizeObserver)new ResizeObserver(sheetRoom).observe($('#sheet'));
+function closeSheet(){$('#sheet').hidden=true;sheetRoom();document.querySelectorAll('.sos .on').forEach(b=>b.classList.remove('on'))}
 $('#body').addEventListener('click',e=>{
   const b=e.target.closest('[data-sos]');if(!b)return;const l=L[b.dataset.sos];
-  closeSheet();b.classList.add('on');document.body.classList.add('sheet');
+  document.querySelectorAll('.sos .on').forEach(x=>x.classList.remove('on'));b.classList.add('on');
   $('#sheet').innerHTML=`<button class="x" aria-label="닫기">✕</button>${text(l)}<div class="snd"><button data-s="${b.dataset.sos}">🔊 다시 듣기</button><button data-s="${b.dataset.sos}" data-slow="1">🐢 천천히</button></div>`;
-  $('#sheet').hidden=false;$('#sheet .x').onclick=closeSheet;say(l);
+  $('#sheet').hidden=false;sheetRoom();$('#sheet .x').onclick=closeSheet;say(l);
   const r=b.getBoundingClientRect(),y=$('#sheet').getBoundingClientRect().top;if(r.bottom>y-10)scrollBy(0,r.bottom-y+20);
 });
 
