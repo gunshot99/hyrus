@@ -1,0 +1,7 @@
+#!/bin/sh
+# 사이트에 올리기 직전에 점검하고, 문제가 있으면 올리기를 멈춘다.
+py="$LOCALAPPDATA/Programs/Python/Python312/python.exe"
+[ -x "$py" ] || py=python
+"$py" -X utf8 tools/check.py --push && exit 0
+echo "올리기를 멈췄습니다. 위 문제를 고친 뒤 다시 push 하세요."
+exit 1
