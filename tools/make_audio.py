@@ -110,6 +110,10 @@ def collect(d: dict):
     ru.update(x for n in ("GENDER", "CHILD") for v in d.get(n, {}).values() for x in v)
     for t in d.get("TALK", []):
         (rc if t["who"] == "child" else rp).update(s["s"][0] for s in t["steps"].values())
+    for k, v in d.get("GIRL", {}).items():     # 여자아이 이야기일 때 달라지는 문장도 같은 목소리로
+        for x in (ru, rc, rp):
+            if k in x:
+                x.add(v[0])
     return sorted(ko), sorted(ru), sorted(rc), sorted(rp)
 
 

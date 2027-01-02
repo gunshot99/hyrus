@@ -115,6 +115,14 @@ def check_teacher(d):
                 if o[3]:
                     todo.append(o[3])
         bad += [f"{where}: '{k}' 로 가는 길이 없음" for k in steps if k not in seen]
+    about = {x[0]: x[2] for t in d["TALK"] if t["who"] == "parent" for s in t["steps"].values() for x in [s["s"], *s["o"]]}
+    for k, v in d["GIRL"].items():            # 학부모 대화에서 여자아이일 때 달라지는 문장
+        if k not in about:
+            bad.append(f"GIRL '{k}': TALK 의 학부모 대화에 없는 문장")
+        line("GIRL", v[0], v[1], v[2] if len(v) > 2 else about.get(k, "뜻"))
+    for k in about:
+        if re.search(r"\b(он|его|ему|него|нему|ним|нём|сын\w*)\b", k.lower()) and k not in d["GIRL"]:
+            bad.append(f"TALK '{k}': 여자아이일 때 문장을 GIRL 에 추가")
     for g in d["ABC"]:
         for x in g["l"]:
             line("ABC " + x[0], *x[3:6])
@@ -133,7 +141,7 @@ def check_teacher(d):
         if len(v) != 2 or any(LATIN.search(x) or HANGUL.search(x) or "(" in x for x in v):
             bad.append(f"GENDER/CHILD '{k}': [여자, 남자] 두 문장을 확인")
     prons = {**d["WORDPR"], **d["SAYPR"]}        # 아이들 화면 단어와 문장의 한글 발음
-    need = {g for r in used for g in d["GENDER"].get(r, [r])}
+    need = {g for r in used for g in {**d["GENDER"], **d["CHILD"]}.get(r, [r])}
     bad += [f"'{r}': 한글 발음이 없음 → teacher-data.js 의 WORDPR(단어) 또는 SAYPR(문장)" for r in sorted(need - set(prons))]
     split = lambda s, abc: re.findall(f"[{abc}]+(?:-[{abc}]+)*", s)
     for r, p in prons.items():
