@@ -104,6 +104,9 @@ def collect(d: dict):
     for m in mine:
         ru.add(m[0])
         ru.update(m[3:4])                     # 남자 선생님이 말할 때 달라지는 문장
+    ru.update(x[3] for g in d.get("ABC", []) for x in g["l"])
+    ru.update(x for n in d.get("NAMES", []) for x in n[0::2])
+    ru.update(x[0] for x in d.get("FAMILY", []))
     for t in d.get("TALK", []):
         (rc if t["who"] == "child" else rp).update(s["s"][0] for s in t["steps"].values())
     return sorted(ko), sorted(ru), sorted(rc), sorted(rp)

@@ -115,6 +115,16 @@ def check_teacher(d):
                 if o[3]:
                     todo.append(o[3])
         bad += [f"{where}: '{k}' 로 가는 길이 없음" for k in steps if k not in seen]
+    for g in d["ABC"]:
+        for x in g["l"]:
+            line("ABC " + x[0], *x[3:6])
+    if sum(len(g["l"]) for g in d["ABC"]) != 33:
+        bad.append("ABC: 글자가 33개가 아님")
+    for n in d["NAMES"]:
+        for i in range(0, len(n), 2):
+            line("NAMES", n[i], n[i + 1], "이름")
+    for x in d["FAMILY"]:
+        line("FAMILY", *x)
     for name, rows in d["SOS"].items():
         for x in rows:
             line("SOS " + name, *x[1:4])
