@@ -17,7 +17,7 @@ h1{font-size:40px;line-height:1.1;margin:18px 0 2px;text-align:center}
 .lv:last-child{margin-bottom:0}
 .lv:active{background:#eaf2ff}
 .lv .n{flex:0 0 72px;font-size:21px;text-align:center;line-height:1.1}
-.lv b{display:block;font-size:18px}
+.lv b{word-break:keep-all;display:block;font-size:18px}
 .lv small{color:var(--sub);font-size:13.5px}
 .lv .best{margin-left:auto;text-align:right;font-size:13px;color:var(--sub);white-space:nowrap}
 .lv .best b{font-size:17px;color:var(--ink)}
@@ -81,3 +81,8 @@ ol.rank li.empty{color:#9fb2c4}
 .rev button{border:0;background:#eaf2ff;border-radius:10px;width:46px;height:44px;font-size:17px}
 .rev button small{display:block;font-size:10px;line-height:1}
 @media(max-height:480px){.hud{padding:4px 10px}.ask{padding:4px 10px}#again{height:46px}}
+/* 꽃가루 */
+#party{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:50}
+#party i{position:absolute;top:-16px;width:10px;height:15px;border-radius:2px;animation:fall 2.4s ease-in both}
+@keyframes fall{to{transform:translate(var(--x),105vh) rotate(var(--r))}}
+@media(prefers-reduced-motion:reduce){#party{display:none}}

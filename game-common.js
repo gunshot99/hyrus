@@ -156,7 +156,7 @@ let nm=[],ani=0,scr=0,last=null;
 async function finish(){
   const g=G,abs=GAME.base+g.level;g.on=false;g.run=false;g.score=Math.min(g.score,1500);hush();sfx.end();
   const best=store.get(BK,{}),old=best[abs]||0,newBest=g.score>old;
-  if(newBest){best[abs]=g.score;store.set(BK,best)}
+  if(newBest){best[abs]=g.score;store.set(BK,best);party()}
   last={level:abs,score:g.score,at:Date.now()};
   $('#fv').textContent=g.score;
   const cnt=GAME.count||['맞힌 단어','Слов'];

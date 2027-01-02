@@ -4,53 +4,66 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>동물 키우기 · Мой питомец | 학교 한국어 도우미</title>
-<link rel="stylesheet" href="game.css?v=4">
+<link rel="stylesheet" href="game.css?v=5">
+<link rel="stylesheet" href="art.css?v=1">
 <style>
 h1{font-size:clamp(23px,6.6vw,30px);margin:12px 0 10px}
-#yard{position:relative;height:clamp(230px,36vh,340px);border-radius:18px;overflow:hidden;background:linear-gradient(#bfe6ff 0 66%,#a5dc8c 66%);margin-bottom:12px}
-#bubble{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:max-content;max-width:94%;background:#fff;border-radius:16px;padding:8px 12px;display:flex;align-items:center;gap:10px;z-index:2}
+#yard{position:relative;height:clamp(270px,42vh,400px);border-radius:22px;overflow:hidden;margin-bottom:12px;box-shadow:0 3px 0 #17324d22;isolation:isolate}
+#scene{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+#scene .cloud{animation:drift 26s linear infinite alternate}
+#dark{position:absolute;inset:0;background:#101a44;opacity:0;transition:opacity .6s;pointer-events:none}
+#yard.night #dark{opacity:.55}
+#bubble{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:max-content;max-width:94%;background:#fff;border-radius:18px;padding:8px 12px;display:flex;align-items:center;gap:10px;z-index:5;box-shadow:0 3px 0 #17324d22}
+#bubble::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-10px;border:10px solid transparent;border-top-color:#fff;border-bottom:0}
 #bubble[hidden]{display:none}
 #bubble b{word-break:keep-all;display:block;font-size:20px;line-height:1.3}
 #bubble span span{font-size:14px;color:var(--sub)}
 #bubble button{flex:0 0 auto;border:0;border-radius:12px;background:var(--pri);color:#fff;width:48px;height:46px;font-size:20px;padding:0}
 #bubble button.ru{background:#eaf2ff;color:var(--ink);font-size:14px;font-weight:700}
-#pet{position:absolute;left:50%;bottom:22px;border:0;background:none;padding:0;line-height:1;font-size:var(--s,110px);transform:translateX(-50%)}
-#pet i{display:block;font-style:normal;transform-origin:50% 95%;animation:idle 2.4s ease-in-out infinite}
-#pet.egg2 i{animation:shake .7s ease-in-out infinite}
-#pet.yes i{animation:jump .5s ease-out 2}
-#pet.no i{animation:no .4s ease-in-out}
-#pet.born i{animation:born .9s ease-out}
-#crown{position:absolute;left:50%;top:-.34em;transform:translateX(-50%);font-size:.42em}
-@keyframes idle{50%{transform:scale(1.04,.96)}}
-@keyframes shake{25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
-@keyframes jump{50%{transform:translateY(-26px)}}
-@keyframes no{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
-@keyframes born{0%{transform:scale(.1) rotate(-40deg)}60%{transform:scale(1.25)}100%{transform:none}}
+#pet{position:absolute;left:50%;bottom:7%;height:var(--h,50%);aspect-ratio:200/214;border:0;background:none;padding:0;transform:translateX(-50%);transition:height .5s}
+#pet .art{width:100%;height:100%;filter:drop-shadow(0 5px 0 #17324d2b)}
+#pet.born .art{animation:born .8s ease-out}
+#pet.wig .all{animation:a-dance .18s ease-in-out 6 alternate!important}
+#pet.hatch .up{animation:eggup .8s ease-in both}#pet.hatch .dn{animation:eggdn .8s ease-in both}
+.prop{position:absolute;left:50%;line-height:1;transform:translateX(-50%);pointer-events:none;z-index:3;animation:propin .35s ease-out}
+.ball{animation:ball .55s ease-in-out infinite alternate}
+.bub{display:block;width:1em;height:1em;border-radius:50%;background:#ffffffb0;border:2px solid #9fd8f5}
+.drop{position:absolute;top:-20px;width:3px;height:16px;border-radius:3px;background:#5aa6e8;animation:rain .7s linear infinite}
+@keyframes drift{to{transform:translateX(46px)}}
+@keyframes born{0%{transform:scale(.1)}55%{transform:scale(1.18)}100%{transform:none}}
+@keyframes eggup{30%{transform:translate(0,-8px) rotate(-4deg)}100%{transform:translate(70px,-90px) rotate(70deg);opacity:0}}
+@keyframes eggdn{50%{transform:none;opacity:1}100%{transform:translateY(20px);opacity:0}}
+@keyframes propin{from{opacity:0;margin-top:-26px}}
+@keyframes ball{from{transform:translate(70px,0) rotate(0)}to{transform:translate(50px,-74px) rotate(200deg)}}
+@keyframes rain{to{transform:translateY(430px)}}
 #stat{display:flex;align-items:center;gap:10px;margin-bottom:12px;background:#fff;border-radius:14px;padding:10px 12px;font-weight:700}
-#grow{flex:1;display:flex;gap:3px}
-#grow i{flex:1;height:14px;border-radius:4px;background:#d3e2ef}
-#grow i.on{background:var(--ok)}
-#grow i.cut{margin-left:6px}
+#grow{flex:1;display:flex;gap:3px;align-items:center}
+#grow i{flex:1;height:14px;border-radius:5px;background:#dbe6f0}
+#grow i.on{background:linear-gradient(#5fd08a,#1b8a4b)}
+#grow b{font-size:19px;line-height:1;filter:grayscale(1);opacity:.45}
+#grow b.on{filter:none;opacity:1}
 #items{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 #items.n2{grid-template-columns:repeat(2,1fr)}#items.n3{grid-template-columns:repeat(3,1fr)}
-#items button{border:3px solid #fff;background:#fff;border-radius:18px;height:92px;font-size:50px;line-height:1;padding:0}
+#items button{border:3px solid #fff;background:radial-gradient(circle,#fff 42%,#eef4fa 43% 58%,#fff 59%);box-shadow:0 4px 0 #17324d22;border-radius:18px;height:92px;font-size:50px;line-height:1;padding:0}
 #items button:active{background:#eaf2ff}
 #items button.off{opacity:.25}
-#items button.hint{border-color:var(--ok);background:#e2f7e6}
+#items button.hint{border-color:var(--ok);background:#d9f5df}
 #items button.ok{border-color:var(--ok)}
 #act p{margin:0 0 4px;text-align:center;font-size:16px;line-height:1.5}
 #dex{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
-#dex button{position:relative;border:0;border-radius:12px;background:#f1f6fb;height:56px;font-size:32px;line-height:1;padding:0}
-#dex button:disabled{color:#9fb2c4;font-size:20px;cursor:default}
-#dex small{position:absolute;right:3px;bottom:2px;font-size:11px;font-weight:700;background:#fff;border-radius:6px;padding:1px 4px}
-@media(prefers-reduced-motion:reduce){#pet i{animation-duration:0s!important}}
+#dex button{position:relative;border:0;border-radius:12px;background:#eaf5ff;padding:4px 2px;font-size:clamp(10px,2.9vw,13px);font-weight:700;line-height:1.2;white-space:nowrap}
+#dex .art{width:84%;margin:0 auto 2px}
+#dex button:disabled{background:#f3f6f9;color:#8ba0b4;cursor:default}
+#dex button:disabled .art{filter:brightness(0);opacity:.13}
+#dex small{position:absolute;right:2px;top:2px;font-size:11px;background:var(--sun);border-radius:6px;padding:1px 4px}
+@media(prefers-reduced-motion:reduce){#pet *,#scene *,.prop{animation:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top"><a class="back" href="index.html">← 공부하기 · Учиться</a></div>
   <h1 id="title"></h1>
-  <div id="yard"><div id="bubble" hidden></div><button id="pet" aria-label="동물 · Питомец"><i></i></button></div>
+  <div id="yard"><div id="dark"></div><div id="bubble" hidden></div><button id="pet" aria-label="동물 · Питомец"></button></div>
   <div id="stat"><span id="food"></span><span id="grow" role="img"></span></div>
   <div id="act" style="margin-bottom:14px"></div>
   <div class="panel"><h2 id="dexh"></h2><div id="dex"></div></div>
@@ -58,7 +71,8 @@ h1{font-size:clamp(23px,6.6vw,30px);margin:12px 0 10px}
 
 <script src="visit.js"></script>
 <script src="pet-data.js"></script>
-<script src="tools.js?v=1"></script>
+<script src="art.js?v=1"></script>
+<script src="tools.js?v=2"></script>
 <script>
 /* ===== 동물 키우기 : 말을 듣고 맞는 것을 주면 알이 깨지고 자란다 ===== */
 const KEY='hyrus_pet',HATCH=3,ADULT=8,DONE=12;   /* 먹이 12개면 다 자란다 */
@@ -78,19 +92,55 @@ function newEgg(){
 const stage=()=>P.g<HATCH?0:P.g<ADULT?1:2;
 const later=(f,ms)=>{const s=++seq;setTimeout(()=>{if(s===seq)f()},ms)};
 
+/* 배경 : 저녁 6시부터 아침 6시까지는 밤 */
+function scene(){
+  const h=new Date().getHours(),n=h<6||h>=18,f=(x,y,c)=>[0,72,144,216,288].map(a=>`<circle cx="${x+5*Math.cos(a*Math.PI/180)}" cy="${y+5*Math.sin(a*Math.PI/180)}" r="4" fill="${c}"/>`).join('')+`<circle cx="${x}" cy="${y}" r="3.2" fill="#ffd34d"/>`;
+  const cloud=(x,y,k)=>`<g class="cloud"><g transform="translate(${x} ${y}) scale(${k})" fill="#fff" opacity="${n?.25:.9}"><circle cx="0" cy="0" r="16"/><circle cx="20" cy="-8" r="20"/><circle cx="43" cy="0" r="15"/><rect x="-2" y="-2" width="48" height="17" rx="8"/></g></g>`;
+  const g=n?['#3d7a52','#2f6644','#25533a']:['#b5e48c','#8fd06a','#76bd52'];
+  $('#yard').insertAdjacentHTML('afterbegin',`<svg id="scene" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${n?'#1d2a63':'#7cc8f8'}"/><stop offset="1" stop-color="${n?'#6a6fc0':'#e3f6ff'}"/></linearGradient></defs><rect width="400" height="300" fill="url(#sky)"/>
+  ${n?'<path d="M338 32a26 26 0 1 0 22 40 22 22 0 0 1-22-40z" fill="#fff2b8"/>'+[[40,40],[96,84],[150,30],[226,60],[280,24],[300,104],[60,120],[372,130]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="1.8" fill="#fff"/>`).join(''):'<circle cx="345" cy="52" r="34" fill="#ffe27a" opacity=".45"/><circle cx="345" cy="52" r="24" fill="#ffd34d"/>'}
+  ${cloud(50,70,1)+cloud(235,105,.7)}
+  <path d="M0 205Q90 140 200 200T400 180V300H0z" fill="${g[0]}"/><path d="M0 232q120-50 230-8t170-14v90H0z" fill="${g[1]}"/><path d="M0 262q200-34 400 0v38H0z" fill="${g[2]}"/>
+  <rect x="66" y="158" width="11" height="56" rx="4" fill="#9a6a42"/><circle cx="71" cy="138" r="32" fill="${n?'#2c6a45':'#5fb84e'}"/><circle cx="52" cy="154" r="20" fill="${n?'#2c6a45':'#5fb84e'}"/><circle cx="92" cy="154" r="20" fill="${n?'#2c6a45':'#5fb84e'}"/>${[[58,132],[84,142],[72,158]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="#ff6b6b"/>`).join('')}
+  <g fill="#fff6e6" stroke="#d9c3a0" stroke-width="2">${[310,332,354,376].map(x=>`<path d="M${x} 232v-36l7-9 7 9v36z"/>`).join('')}<rect x="304" y="206" width="92" height="7"/></g>
+  ${f(118,262,'#ff9fc4')+f(140,278,'#fff')+f(284,272,'#c9a2ff')+f(306,258,'#ff9fc4')+f(40,276,'#fff')+f(352,280,'#ffb37a')}</svg>`);
+}
+/* 동물 다시 그리기 */
+let look_='';
 function face(cls){
-  const s=stage(),p=PETS[P.id],el=$('#pet');
-  el.style.setProperty('--s',(s===0?92+P.g*6:s===1?60+(P.g-HATCH)*5:88+(P.g-ADULT)*3)+'px');
-  el.innerHTML=`<i>${s===0?'🥚':p[s-1]}</i>${P.g>=DONE?'<span id="crown">👑</span>':''}`;
-  void el.offsetWidth;el.className=cls||(s===0&&P.g>0?'egg2':'');
+  const s=stage(),el=$('#pet'),now=[P.id,P.g].join();
+  el.style.setProperty('--h',(s===0?46:s===1?42+(P.g-HATCH)*2:54)+'%');
+  if(now!==look_){look_=now;el.innerHTML=s===0?eggSvg(P.id,P.g):petSvg(P.id,{adult:s===2,crown:P.g>=DONE})}
+  mood(cls);
+}
+function mood(cls){const el=$('#pet');el.className='';void el.offsetWidth;el.className='live '+(cls||'')}
+function clean(){document.querySelectorAll('.prop').forEach(x=>x.remove());$('#yard').classList.remove('night')}
+const prop=(h,top,size,c)=>$('#yard').insertAdjacentHTML('beforeend',`<span class="prop ${c||''}" style="top:${top}%;font-size:${size}px">${h}</span>`);
+/* 돌봐 줄 때의 모습 */
+const ACT={
+  '🧣'(){prop('🧣',stage()?70:58,40);burst($('#yard'),['✨','💛'],6,{});mood('yum')},
+  '🍦'(){bite('🍦')},
+  '💊'(){bite('💊')},
+  '🛏️'(){$('#yard').classList.add('night');mood('sleep');[0,.6,1.2].forEach((w,i)=>fx($('#yard'),'💤',{x:60+i*4,y:50,dx:40,dy:-80,s:26+i*6,t:1.6,w}))},
+  '⚽'(){prop('⚽',78,38,'ball');mood('dance')},
+  '🧼'(){for(let i=0;i<14;i++)fx($('#yard'),'<span class="bub"></span>',{x:28+Math.random()*44,y:50+Math.random()*36,dy:-70-Math.random()*50,dx:Math.random()*40-20,s:14+Math.random()*26,t:1.6,w:i*.11});mood('dance')},
+  '☂️'(){prop('☂️',30,74);prop(Array.from({length:22},()=>`<i class="drop" style="left:${Math.random()*700-350}px;animation-delay:-${Math.random().toFixed(2)}s"></i>`).join(''),0,16);mood('yum')},
+  '🤗'(){burst($('#yard'),['❤️','💕','💗'],12,{});mood('yum')},
+  '🎵'(){sfx.song();burst($('#yard'),['🎵','🎶'],9,{gap:.2,wide:70});mood('dance')},
+  '📕'(){prop('📖',78,50);burst($('#yard'),['⭐','✨'],6,{gap:.2});mood('yum')}};
+function bite(e){
+  mood('eat');sfx.munch();
+  for(let i=0;i<3;i++)fx($('#yard'),e,{x:50,y:92,dy:-Math.round($('#yard').clientHeight*.3),s:34,t:.5,w:i*.25});
 }
 function status(){
   $('#title').textContent=stage()?`${PETS[P.id][2]} · ${PETS[P.id][3]}`:'🥚 누구일까요? · Кто там?';
   $('#food').textContent=`🍖 ${food()}`;
-  $('#grow').innerHTML=Array.from({length:DONE},(_,i)=>`<i class="${i<P.g?'on':''}${i===HATCH||i===ADULT?' cut':''}"></i>`).join('');
+  const mark={[HATCH]:'🐣',[ADULT]:'⭐',[DONE]:'👑'};
+  $('#grow').innerHTML=Array.from({length:DONE},(_,i)=>`<i class="${i<P.g?'on':''}"></i>${mark[i+1]?`<b class="${i<P.g?'on':''}">${mark[i+1]}</b>`:''}`).join('');
   $('#grow').setAttribute('aria-label',`${P.g} / ${DONE}`);
   $('#dexh').textContent=`📖 내 동물 도감 · Мои питомцы ${Object.keys(P.dex).length}/${PETS.length}`;
-  $('#dex').innerHTML=PETS.map((p,i)=>P.dex[i]?`<button data-i="${i}" aria-label="${p[2]}">${p[1]}${P.dex[i]>1?`<small>x${P.dex[i]}</small>`:''}</button>`:'<button disabled>?</button>').join('');
+  const key=JSON.stringify(P.dex);if($('#dex').dataset.k===key)return;$('#dex').dataset.k=key;
+  $('#dex').innerHTML=PETS.map((p,i)=>P.dex[i]?`<button data-i="${i}">${petSvg(i,{adult:1})}${p[2]}${P.dex[i]>1?`<small>x${P.dex[i]}</small>`:''}</button>`:`<button disabled>${petSvg(i,{adult:1})}???</button>`).join('');
 }
 /* 말풍선. ru 가 참이면 러시아어도 보여 준다 */
 let said=null;
@@ -103,7 +153,7 @@ const sayIt=(i,quiet)=>{const s=SAY[i];talk(s[1],s[2],s[3],true);if(!quiet)speak
 
 /* 아래쪽 : 먹이가 있으면 돌보기 단추, 없으면 게임으로 */
 function menu(){
-  ask=null;
+  ask=null;clean();mood();
   if(P.g>=DONE){$('#act').innerHTML='<button class="primary" id="egg">🥚 새 알 받기 · Новое яйцо</button>';return}
   $('#act').innerHTML=food()>0?`<button class="primary" id="care">${stage()?'🤲 돌봐 주기 · Позаботиться':'🤲 알 돌보기 · Согреть яйцо'}</button>`
     :`<p>🍖 먹이가 없어요. 게임을 하면 먹이가 생겨요!<br>Корм закончился. Играй и получай корм!</p><a class="go" href="game.html">🎈 풍선 팡! · Лопни шарик</a><a class="go" href="train.html">🚂 글자 기차 · Поезд слов</a><a class="go" href="monster.html">👾 몬스터 식당 · Кафе для монстров</a>`;
@@ -115,7 +165,7 @@ function request(){
   const cur=shuffle(pool).find(c=>c[1]!==prev);prev=cur[1];
   const bad=cur[4]||'',n=egg?2:s===1?3:4;
   const rest=shuffle(feed?FEED:CARE).filter(c=>c!==cur&&!bad.includes(c[0])).slice(0,n-1);
-  ask={cur,miss:0};
+  ask={cur,miss:0};clean();
   face();talk(cur[1],cur[2],cur[3],false);speak(cur[1]);
   $('#act').innerHTML=`<div id="items" class="n${n}">${shuffle([cur,...rest]).map(c=>`<button data-e="${c[0]}">${c[0]}</button>`).join('')}</div>`;
 }
@@ -123,37 +173,45 @@ function give(b){
   if(!ask||b.classList.contains('off'))return;
   const c=ask.cur;
   if(b.dataset.e!==c[0]){
-    b.classList.add('off');ask.miss++;sfx.bad();face('no');
+    b.classList.add('off');ask.miss++;sfx.bad();mood('no');const q=ask;setTimeout(()=>{if(ask===q)mood()},900);
     talk(c[1],c[2],c[3],true);speak(c[1]);          /* 틀리면 러시아어 도움말 */
     if(ask.miss>1)[...$('#items').children].find(x=>x.dataset.e===c[0]).classList.add('hint');
     return;
   }
-  const feed=FEED.includes(c),before=stage();ask=null;b.classList.add('ok');
+  const feed=FEED.includes(c),before=stage();ask=null;b.classList.add('ok');[...$('#items').children].forEach(x=>{if(x!==b)x.classList.add('off')});
   addFood(-1);P.g++;
   if(P.g>=DONE)P.dex[P.id]=(P.dex[P.id]||0)+1;
-  save();status();sfx.pop(P.g);
+  save();sfx.pop(P.g);status();
   talk(c[1],c[2],c[3],true);
-  if(P.g>=DONE){sfx.end();face('yes');later(()=>{sayIt(3);menu()},1100);return}
-  if(stage()!==before){
-    sfx.end();face('born');$('#act').innerHTML='';
-    if(before===0){const p=PETS[P.id];later(()=>{talk(p[4],p[5],'',true);speak(p[4]);later(menu,3200)},900)}
-    else later(()=>{sayIt(1);later(menu,1800)},900);
-    return;
-  }
-  face('yes');
-  later(()=>{sayIt(feed?0:1);later(()=>{if(food()>0)request();else menu()},1900)},900);
+  const up=stage()!==before||P.g>=DONE,p=PETS[P.id];
+  later(()=>{                                     /* 먹거나 놀고 난 뒤 */
+    if(!up){if(before){face();mood(feed?'yum':$('#pet').className.replace('live ',''));if(feed)burst($('#yard'),['❤️','💕'],6,{})}else face('wig');
+      sayIt(feed?0:1);later(()=>{clean();if(food()>0)request();else{mood();menu()}},2000);return}
+    clean();$('#act').innerHTML='';
+    if(before===0){                               /* 알이 깨진다 */
+      sfx.spark();mood('hatch');
+      later(()=>{party();sfx.end();face('born');talk(p[4],p[5],'',true);speak(p[4]);later(()=>{mood('yum');later(menu,1800)},1000)},800);
+      return}
+    party();sfx.end();face('born');
+    later(()=>{mood('yum');burst($('#yard'),['⭐','✨','💛'],12,{wide:80});sayIt(P.g>=DONE?3:1);later(()=>{mood();menu()},1900)},850);
+  },feed?1000:1500);
+  if(feed)bite(c[0]);else ACT[c[0]]();
 }
 $('#act').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;unlock();
   if($('#gift'))$('#gift').remove();
   if(b.id==='care')request();
-  else if(b.id==='egg'){newEgg();seq++;$('#bubble').hidden=true;face('born');status();menu()}
+  else if(b.id==='egg'){newEgg();seq++;$('#bubble').hidden=true;clean();face('born');sfx.spark();status();menu()}
   else if(b.dataset.e)give(b);
 };
 $('#bubble').onclick=e=>{const b=e.target.closest('button');if(b&&said)speak(said[b.dataset.l==='ru'?1:0],b.dataset.l)};
 $('#pet').onclick=()=>{
-  unlock();if(ask){speak(ask.cur[1]);face('yes');return}
-  face('yes');if(stage()){const p=PETS[P.id];talk(p[4],p[5],'',true);speak(p[4])}else sfx.tick();
+  unlock();const s=seq;
+  if(ask){speak(ask.cur[1]);mood('yum')}
+  else if(!$('#care')&&!$('#egg')&&!document.querySelector('#act .go'))return;   /* 먹거나 노는 중 */
+  else if(stage()){const p=PETS[P.id];mood(pick(['yum','dance']));burst($('#yard'),['❤️','💕','⭐'],5,{});talk(p[4],p[5],'',true);speak(p[4])}
+  else{mood('wig');sfx.tick();burst($('#yard'),['✨'],3,{})}
+  setTimeout(()=>{if(s===seq)mood()},1500);
 };
 $('#dex').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.i){unlock();const p=PETS[b.dataset.i];speak(p[2])}};
 
@@ -166,7 +224,7 @@ function daily(hello){
   if(hello&&!ask)sayIt(5,true);
   if(!$('#gift'))$('#act').insertAdjacentHTML('beforebegin',`<p id="gift" style="text-align:center;margin:0 0 10px;font-weight:700">🎁 오늘의 선물 · Подарок: 🍖 +${GIFT}</p>`);
 }
-daily(!first);face();status();menu();
+scene();daily(!first);face();status();menu();
 /* 게임을 하고 돌아왔을 때(뒤로 가기, 다른 탭) 먹이 수를 새로 읽는다 */
 function back(){
   const g=P.g,id=P.id;P=store.get(KEY,P);daily(true);status();

@@ -1,0 +1,29 @@
+/* art.js 그림의 표정과 움직임 */
+.art{display:block;overflow:visible}
+.art .eh,.art .es,.art .m1,.art .m2,.art .m3{display:none}
+.eat .art .m1,.yum .art .m2,.yum .art .eh,.no .art .m3,.sleep .art .es{display:block}
+.eat .art .m0,.yum .art .m0,.no .art .m0,.yum .art .ey,.sleep .art .ey{display:none}
+.art .all,.art .head,.art .ey,.art .chew,.art .arm,.art .armL,.art .armR,.art .behind{transform-box:fill-box;transform-origin:50% 100%}
+.live .art .all{animation:a-breathe 2.6s ease-in-out infinite}
+.live .art .ey{transform-origin:50% 50%;animation:a-blink 4.2s infinite}
+.live .art .pupil{animation:a-look 5s ease-in-out infinite}
+.live.eat .art .chew,.live.eat .art .m1{animation:a-chew .24s ease-in-out infinite alternate}
+.live.yum .art .all{animation:a-hop .42s ease-out 3}
+.live.no .art .all{animation:a-no .38s ease-in-out 2}
+.live.sleep .art .all{animation:a-breathe 3.4s ease-in-out infinite}
+.live.dance .art .all{animation:a-dance .5s ease-in-out infinite alternate}
+.live.yum .art .armL{transform-origin:100% 100%;animation:a-wave .2s ease-in-out 6 alternate}
+.live.yum .art .armR{transform-origin:0 100%;animation:a-wave2 .2s ease-in-out 6 alternate}
+@keyframes a-breathe{50%{transform:scale(1.025,.97)}}
+@keyframes a-blink{0%,94%,100%{transform:none}97%{transform:scaleY(.08)}}
+@keyframes a-look{0%,40%,100%{transform:none}50%,65%{transform:translate(4px,3px)}75%,90%{transform:translate(-4px,2px)}}
+@keyframes a-chew{from{transform:scaleY(1)}to{transform:scaleY(.3)}}
+@keyframes a-hop{0%,100%{transform:none}20%{transform:scale(1.08,.9)}55%{transform:translateY(-22px) scale(.96,1.05)}}
+@keyframes a-no{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+@keyframes a-dance{from{transform:rotate(-6deg) translateY(0)}to{transform:rotate(6deg) translateY(-6px)}}
+@keyframes a-wave{to{transform:rotate(18deg)}}
+@keyframes a-wave2{to{transform:rotate(-18deg)}}
+/* 떠오르는 그림과 점수 */
+.fx{position:absolute;pointer-events:none;z-index:4;line-height:1;animation:fx-up var(--t,1.5s) ease-out var(--w,0s) both}
+@keyframes fx-up{0%{opacity:0;transform:translate(-50%,10px) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x,0px)),var(--y,-90px)) rotate(var(--r,0deg)) scale(1)}}
+@media(prefers-reduced-motion:reduce){.art *{animation:none!important}}
