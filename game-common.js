@@ -24,6 +24,7 @@ document.body.insertAdjacentHTML("afterbegin",`<section class="screen on" id="ho
   <h1 id="title"></h1>
   <p class="lead" id="lead"></p>
   <div class="panel" id="levels"></div>
+  <a class="go" id="petlink" href="pet.html"></a>
   <div class="panel">
     <h2>🏆 최고 점수 10 · Лучшие 10</h2>
     <div class="tabs" id="tabs"></div>
@@ -32,7 +33,7 @@ document.body.insertAdjacentHTML("afterbegin",`<section class="screen on" id="ho
   </div>
 </div></section>`);
 document.querySelector("#play").insertAdjacentHTML("afterend",`<section class="screen" id="over"><div class="wrap">
-  <div class="panel final"><p>점수 · Очки</p><div class="v" id="fv">0</div><p id="fi"></p><p class="good" id="fb"></p><p id="fd"></p></div>
+  <div class="panel final"><p>점수 · Очки</p><div class="v" id="fv">0</div><p id="fi"></p><p class="good" id="fb"></p><p id="fd" class="good"></p></div>
   <div class="panel" id="entry">
     <h2>🏆 10위 안에 들었어요! · Ты в десятке!</h2>
     <div class="slots" id="slots"></div>
@@ -94,7 +95,14 @@ function clock(g,dt){
 }
 function hud(){$('#sc').textContent=G.score;$('#co').textContent=G.combo>1?'🔥 x'+G.combo:''}
 function told(w){$('#say').innerHTML=`<span>${w.e} <b>${esc(w.ko)}</b><br>${esc(w.ru)}</span>`}
-function quit(){if(G)G.on=false;G=null;hush();show('home');home()}
+/* 맞힌 단어 3개당 먹이 1개(한 판에 최대 6개). 끝까지 하면 올림, 중간에 나가면 내림 */
+function earn(g,done){
+  const n=Math.min(6,done?Math.ceil(g.hits/3):Math.floor(g.hits/3))-(g.fed||0);
+  if(n>0){addFood(n);g.fed=(g.fed||0)+n}
+  return g.fed||0;
+}
+addEventListener('pagehide',()=>{if(G&&G.on)earn(G)});
+function quit(){if(G){earn(G);G.on=false}G=null;hush();show('home');home()}
 $('#quit').onclick=quit;
 $('#again').onclick=()=>{if(G&&G.run&&G.cur){speak(G.cur.ko);G.heard=0}};
 
@@ -136,6 +144,7 @@ async function drawRank(l){
 }
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)drawRank(+b.dataset.l)};
 function home(){
+  $('#petlink').textContent=`🥚 동물 키우기 · Питомец  🍖 ${food()}`;
   const best=store.get(BK,{});
   $('#levels').innerHTML=GAME.levels.map((l,i)=>`<button class="lv" data-l="${i+1}"><span class="n">${'⭐'.repeat(i+1)}</span><span><b>${l[1]}</b><small>${l[2]}</small></span>${best[GAME.base+i+1]?`<span class="best">최고 · Рекорд<b>${best[GAME.base+i+1]}</b></span>`:''}</button>`).join('');
   drawRank(level);
@@ -154,7 +163,7 @@ async function finish(){
   $('#fb').textContent=newBest?'🎉 이 기기 최고 기록! · Новый рекорд!':'';
   const m=[...g.miss.values()].slice(0,8);$('#review').hidden=!m.length;
   $('#revlist').innerHTML=m.map(w=>`<div class="rev"><span class="e">${w.e}</span><span class="t"><b>${esc(w.ko)}</b><span>[${esc(w.pr)}] ${esc(w.ru)}</span></span><button data-t="${esc(w.ko)}" data-l="ko" aria-label="한국어 듣기">🔊</button><button data-t="${esc(w.ru)}" data-l="ru" aria-label="Слушать по-русски"><small>RU</small>🔈</button></div>`).join('');
-  $('#fd').textContent=g.hits?`🍖 먹이 +${addFood(Math.min(6,Math.ceil(g.hits/3)))} · Корм`:'';
+  const fed=earn(g,true);$('#fd').textContent=fed?`🍖 먹이 +${fed} · Корм +${fed}`:'';
   $('#entry').hidden=true;show('over');
   if(!g.score)return;
   const rec=last,{top}=await getTop(abs);if(last!==rec)return;

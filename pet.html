@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>동물 키우기 · Мой питомец | 학교 한국어 도우미</title>
-<link rel="stylesheet" href="game.css?v=3">
+<link rel="stylesheet" href="game.css?v=4">
 <style>
 h1{font-size:clamp(23px,6.6vw,30px);margin:12px 0 10px}
 #yard{position:relative;height:clamp(230px,36vh,340px);border-radius:18px;overflow:hidden;background:linear-gradient(#bfe6ff 0 66%,#a5dc8c 66%);margin-bottom:12px}
@@ -38,7 +38,6 @@ h1{font-size:clamp(23px,6.6vw,30px);margin:12px 0 10px}
 #items button.off{opacity:.25}
 #items button.hint{border-color:var(--ok);background:#e2f7e6}
 #items button.ok{border-color:var(--ok)}
-.go{display:block;text-align:center;text-decoration:none;color:inherit;background:var(--sun);border-radius:14px;padding:14px;font-size:17px;font-weight:700;margin-top:10px}
 #act p{margin:0 0 4px;text-align:center;font-size:16px;line-height:1.5}
 #dex{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 #dex button{position:relative;border:0;border-radius:12px;background:#f1f6fb;height:56px;font-size:32px;line-height:1;padding:0}
@@ -161,12 +160,22 @@ $('#dex').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.i){unlo
 /* 시작 */
 const first=!P;
 if(first){P={id:0,g:0,dex:{},day:''};newEgg()}
-if(P.day!==today()){
+function daily(hello){
+  if(P.day===today())return;
   P.day=today();save();addFood(GIFT);
-  if(!first)sayIt(5,true);
-  $('#act').insertAdjacentHTML('beforebegin',`<p id="gift" style="text-align:center;margin:0 0 10px;font-weight:700">🎁 오늘의 선물 · Подарок: 🍖 +${GIFT}</p>`);
+  if(hello&&!ask)sayIt(5,true);
+  if(!$('#gift'))$('#act').insertAdjacentHTML('beforebegin',`<p id="gift" style="text-align:center;margin:0 0 10px;font-weight:700">🎁 오늘의 선물 · Подарок: 🍖 +${GIFT}</p>`);
 }
-face();status();menu();
+daily(!first);face();status();menu();
+/* 게임을 하고 돌아왔을 때(뒤로 가기, 다른 탭) 먹이 수를 새로 읽는다 */
+function back(){
+  const g=P.g,id=P.id;P=store.get(KEY,P);daily(true);status();
+  if(P.g!==g||P.id!==id){ask=null;seq++;face()}
+  if(!ask&&!$('#egg')&&$('#act').innerHTML||P.g!==g||P.id!==id)menu();
+}
+addEventListener('pageshow',e=>{if(e.persisted)back()});
+addEventListener('storage',back);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)back()});
 </script>
 </body>
 </html>
