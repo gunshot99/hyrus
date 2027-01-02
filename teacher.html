@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>선생님용 러시아어 | 학교 한국어 도우미</title>
+<style>
+:root{--bg:#f6f8fc;--ink:#1d2433;--sub:#566074;--pri:#3159d8;--pri2:#e8eefe;--ok:#187a43;--bad:#c73535;--line:#dfe5f0;--hit:#c2410c}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;background:var(--bg);color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.screen{display:none}.screen.on{display:block}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 40px}
+.bar{background:linear-gradient(135deg,#2f55d4,#6a4fe0);color:#fff}
+.bar .wrap{padding:12px 14px 16px}
+.bar a{color:#fff;font-size:14px;text-decoration:none;display:inline-block;padding:8px 0}
+.bar h1{margin:2px 0 4px;font-size:23px}.bar p{margin:0;font-size:14.5px;line-height:1.5}
+.tabs{display:flex;gap:6px;margin:0 0 14px}
+.tabs button{flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 4px;font-weight:700;font-size:15px}
+.tabs button[aria-selected=true]{background:var(--pri);border-color:var(--pri);color:#fff}
+.me{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--sub);margin-bottom:12px;flex-wrap:wrap}
+.me button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;color:var(--ink)}
+.me button[aria-pressed=true]{background:var(--pri2);border-color:var(--pri);color:var(--pri);font-weight:700}
+.list{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+.sc{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px;text-decoration:none;color:inherit}
+.sc .e{font-size:32px}.sc b{font-size:18px;display:block}.sc small{color:var(--sub);font-size:14px}.sc .st{margin-left:auto;font-size:13px;color:var(--ok);white-space:nowrap;font-weight:700}
+h2{font-size:18px;margin:20px 0 10px}
+.sos{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.sos button{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center;line-height:1.35;min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.sos .e{font-size:28px}.sos b{font-size:16px}.sos small{font-size:13.5px;color:var(--sub)}
+.sos button.on{border-color:var(--pri);background:var(--pri2)}
+#sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:3px solid var(--pri);box-shadow:0 -8px 30px #1d243333;padding:14px 16px calc(16px + env(safe-area-inset-bottom));z-index:5;text-align:center}
+#sheet[hidden]{display:none}
+#sheet .ru{font-size:clamp(25px,7.5vw,42px)}#sheet .x{position:absolute;right:8px;top:6px;border:0;background:none;width:44px;height:44px;font-size:20px}
+#sheet .pr{font-size:18px}#sheet .snd{justify-content:center;margin-top:10px}
+body.sheet #home .wrap:last-child{padding-bottom:270px}
+.ru{font-weight:700;font-size:20px;line-height:1.35}
+.pr{color:var(--sub);font-size:16px;line-height:1.5}.pr b{color:var(--hit)}
+.ko{font-size:15.5px;line-height:1.45}
+.snd{display:flex;gap:8px;margin-top:8px}
+.snd button{border:0;background:var(--pri2);color:var(--pri);border-radius:12px;min-height:44px;padding:0 14px;font-weight:700;font-size:15px}
+.modes{display:grid;gap:8px}
+.modes a{display:flex;gap:12px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:16px;padding:13px;text-decoration:none;color:inherit}
+.modes a.next{border-color:var(--pri);background:var(--pri2)}
+.modes .n{flex:none;width:36px;height:36px;border-radius:50%;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.modes b{font-size:17px;display:block}.modes small{font-size:14px;color:var(--sub);line-height:1.4;display:block}
+.row{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 13px;margin-bottom:8px}
+.row.you{border-left:5px solid #f0b429}.row.mine{border-left:5px solid var(--pri)}
+.row .who{font-size:13px;color:var(--sub)}
+#talk.on{display:flex;flex-direction:column;height:100vh;height:100dvh}
+.top{display:flex;align-items:center;gap:10px;background:#fff;border-bottom:1px solid var(--line);padding:6px 10px}
+.top a{width:44px;height:44px;display:flex;align-items:center;justify-content:center;text-decoration:none;color:inherit;font-size:20px}
+.top b{font-size:17px}.top small{color:var(--sub);font-size:13px;margin-left:auto}
+#log{flex:1;min-height:0;overflow:auto;padding:14px 12px}
+#log>*{max-width:736px;margin:0 auto 12px}
+.sit{text-align:center;font-size:14px;color:var(--sub)}
+.bub{display:flex;gap:8px;align-items:flex-end}
+.bub .f{font-size:32px}
+.bub .in{background:#fff;border:1px solid var(--line);border-radius:18px 18px 18px 4px;padding:11px 14px;max-width:84%}
+.bub.r{justify-content:flex-end}.bub.r .in{background:#dfe8ff;border-color:#c5d4fb;border-radius:18px 18px 4px 18px}
+.bub.r .snd button{background:#fff}
+#pad{background:#fff;border-top:1px solid var(--line);padding:10px 12px calc(12px + env(safe-area-inset-bottom));max-height:56vh;overflow:auto}
+#pad>div{max-width:736px;margin:0 auto}
+#pad .q{font-weight:700;font-size:15.5px;margin:0 0 8px}
+.op{display:block;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 13px;margin-bottom:8px;min-height:50px}
+.op .ko{display:block}.op .ru,.op .pr{display:block}.op .ru{font-size:18px}
+.op.no{border-color:var(--bad);background:#fdeeee}.op.no::after{content:"다시 들어 보세요";color:var(--bad);font-size:14px;font-weight:700}
+.op.only .ko{font-size:18px;font-weight:700}
+.go{display:block;width:100%;border:0;border-radius:14px;background:var(--pri);color:#fff;font-weight:700;font-size:18px;padding:14px;text-align:center;text-decoration:none}
+.two{display:flex;gap:8px}.two button{flex:1}.go.soft{background:var(--pri2);color:var(--pri)}
+.guide{background:#fff;border:1px solid var(--line);border-radius:16px;padding:4px 16px 14px;margin-bottom:12px;line-height:1.65;font-size:16px}
+.guide table{border-collapse:collapse;width:100%}.guide td{border-top:1px solid var(--line);padding:9px 6px;vertical-align:top}.guide td:first-child{font-weight:700;white-space:nowrap}
+.foot{font-size:13px;color:var(--sub);line-height:1.5;margin-top:18px}
+@media(max-height:480px){#pad{max-height:62vh}#pad .ops{display:grid;grid-template-columns:1fr 1fr;gap:8px}.top{padding:0 10px}}
+@media(max-width:350px){.sos{grid-template-columns:1fr 1fr}.list{grid-template-columns:1fr}.tabs button{font-size:14px}}
+</style>
+</head>
+<body>
+<section class="screen on" id="home">
+  <div class="bar"><div class="wrap" style="padding-bottom:16px"><a href="index.html">← 아이들 화면으로</a><h1>🧑‍🏫 선생님용 러시아어</h1><p>교실에서 바로 쓰는 말을 상황별 대화로 익혀요.</p></div></div>
+  <div class="wrap">
+    <div class="tabs" role="tablist"><button role="tab" data-t="talk">💬 회화</button><button role="tab" data-t="sos">🚨 급할 때</button><button role="tab" data-t="how">📖 발음 보기</button></div>
+    <div class="me" id="me"></div>
+    <div id="body"></div>
+    <p class="foot">한글 발음은 이해를 돕는 근사치라서 소리와 함께 익히는 것이 좋습니다. 러시아어 문장은 원어민 검수 전입니다.</p>
+  </div>
+  <div id="sheet" role="region" aria-live="polite" aria-label="고른 문장" hidden></div>
+</section>
+<section class="screen" id="scene"><div class="bar"><div class="wrap"><a href="#">← 상황 고르기</a><h1 id="st"></h1><p id="sd"></p></div></div><div class="wrap" id="sb"></div></section>
+<section class="screen" id="talk"><div class="top"><a id="back" aria-label="대화 나가기">✕</a><b id="tt"></b><small id="tm"></small></div><div id="log" aria-live="polite"></div><div id="pad"><div id="pi"></div></div></section>
+
+<script src="visit.js?v=6d54bbbd"></script>
+<script src="teacher-data.js?v=477a6e9c"></script>
+<script src="tools.js?v=cc072d34"></script>
+<script>
+/* ===== 선생님용 러시아어 : 상황별 회화, 급할 때 바로 쓰기 =====
+   주소 : #hello = 상황 화면, #hello/1~3 = 대화. 폰의 뒤로 가기가 그대로 된다 */
+const KEY='hyrus_teacher';
+const MODES=[['보며 배우기','러시아어, 발음, 뜻을 모두 보면서 대화해요.'],['알아듣기','상대의 말을 소리로만 듣고 뜻을 맞혀요.'],['내가 말하기','한국어 뜻만 보고 러시아어로 말해요.']];
+let S={g:'f',tab:'talk',done:{},...store.get(KEY,{})},T=null;
+const save=()=>store.set(KEY,S);
+const pron=p=>esc(p).replace(/\*([^*]+)\*/g,'<b>$1</b>');
+/* 선생님 말 : 남자일 때 달라지는 문장 */
+const mine=(ru,pr,ko,mr,mp)=>S.g==='m'?{ru:mr||ru,pr:mp||pr,ko,v:'ru'}:{ru,pr,ko,v:'ru'};
+const yours=(t,s)=>({ru:s[0],pr:s[1],ko:s[2],v:t.who==='child'?'rc':'rp'});
+const opt=o=>({...mine(o[0],o[1],o[2],o[4],o[5]),to:o[3]});
+function say(l,slow){voice.defaultPlaybackRate=voice.playbackRate=slow?.65:1;speak(l.ru,l.v)}
+/* 화면에 나온 문장은 번호로 기억해 두고 소리 단추가 찾아 쓴다 */
+let L=[];
+const snd=l=>{const i=L.push(l)-1;return `<div class="snd"><button data-s="${i}">🔊 듣기</button><button data-s="${i}" data-slow="1">🐢 천천히</button></div>`};
+const text=l=>`<div class="ru" lang="ru">${esc(l.ru)}</div><div class="pr">[${pron(l.pr)}]</div><div class="ko">${esc(l.ko)}</div>`;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)say(L[b.dataset.s],b.dataset.slow)});
+
+/* ----- 첫 화면 ----- */
+function home(){
+  L=[];closeSheet();
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===S.tab));
+  $('#me').hidden=S.tab==='how';$('#me').style.display=S.tab==='how'?'none':'';
+  $('#me').innerHTML=`<span>말하는 사람</span><button data-g="f" aria-pressed="${S.g==='f'}">여자 선생님</button><button data-g="m" aria-pressed="${S.g==='m'}">남자 선생님</button>`;
+  $('#body').innerHTML=S.tab==='talk'?`<div class="list">${TALK.map(t=>{const d=S.done[t.id]||[],n=[1,2,3].filter(i=>d[i]).length;return `<a class="sc" href="#${t.id}"><span class="e">${t.e}</span><span><b>${t.t}</b><small>${t.d}</small></span><span class="st">${n?(n===3?'✔ 완료':n+'/3'):''}</span></a>`}).join('')}</div>`
+  :S.tab==='sos'?'<p class="ko" style="margin:0">누르면 바로 소리가 나고, 아이에게 보여 줄 큰 글씨가 아래에 나와요.</p>'+Object.entries(SOS).map(([k,v])=>`<h2>${k}</h2><div class="sos">${v.map(x=>{const l=mine(x[1],x[2],x[3],x[4],x[5]),i=L.push(l)-1;return `<button data-sos="${i}"><span class="e">${x[0]}</span><b>${esc(l.ko)}</b><small lang="ru">${esc(l.ru)}</small></button>`}).join('')}</div>`).join(''):GUIDE;
+}
+const GUIDE=`<div class="guide"><h2>굵은 주황색 글자를 세게</h2><p>러시아어는 한 단어에서 한 곳만 세고 길게 읽어요. 이것만 지켜도 훨씬 잘 알아들어요.</p><div class="ru" lang="ru">Молодец!</div><div class="pr">[${pron('말라*졔*쯔')}]</div><div class="ko">잘했어!</div><p>세게 읽지 않는 о는 ‘아’에 가깝게 소리 나요. 그래서 ‘몰로졔쯔’가 아니라 ‘말라졔쯔’예요.</p></div>
+<div class="guide"><h2>한글과 다른 소리</h2><table>
+<tr><td lang="ru">р</td><td>혀끝을 떨어 내는 ‘르르’ 소리예요.</td></tr>
+<tr><td lang="ru">л</td><td>혀끝을 윗니 뒤에 대고 내는 ‘ㄹㄹ’ 소리예요.</td></tr>
+<tr><td lang="ru">в</td><td>ㅂ으로 적었지만 윗니를 아랫입술에 살짝 대는 소리예요.</td></tr>
+<tr><td lang="ru">ф</td><td>ㅍ으로 적었지만 в처럼 입술을 대고 바람만 내요.</td></tr>
+<tr><td lang="ru">ы</td><td>‘의’를 빠르게 한 번에 내는 소리예요. вы는 ‘븨’로 적었어요.</td></tr>
+<tr><td lang="ru">ж · з</td><td>ㅈ으로 적었지만 혀를 대지 않고 목을 울리며 바람을 내요.</td></tr></table></div>
+<div class="guide"><h2>반말과 존댓말</h2><p>아이 한 명에게는 ты(띄), 학부모나 여러 명에게는 вы(븨)로 말해요. 이 앱의 대화는 상대에 맞춰 이미 나누어 두었어요.</p><h2>남자와 여자</h2><p>지난 일을 말할 때는 말하는 사람이 남자인지 여자인지에 따라 끝소리가 달라져요. ‘알겠어’는 여자가 поняла, 남자가 понял이에요. 첫 화면에서 고르면 맞는 문장이 나와요.</p></div>`;
+$('.tabs').onclick=e=>{const b=e.target.closest('button');if(b){S.tab=b.dataset.t;save();hush();home()}};
+$('#me').onclick=e=>{const b=e.target.closest('button');if(b){S.g=b.dataset.g;save();home()}};
+function closeSheet(){$('#sheet').hidden=true;document.body.classList.remove('sheet');document.querySelectorAll('.sos .on').forEach(b=>b.classList.remove('on'))}
+$('#body').addEventListener('click',e=>{
+  const b=e.target.closest('[data-sos]');if(!b)return;const l=L[b.dataset.sos];
+  closeSheet();b.classList.add('on');document.body.classList.add('sheet');
+  $('#sheet').innerHTML=`<button class="x" aria-label="닫기">✕</button>${text(l)}<div class="snd"><button data-s="${b.dataset.sos}">🔊 다시 듣기</button><button data-s="${b.dataset.sos}" data-slow="1">🐢 천천히</button></div>`;
+  $('#sheet').hidden=false;$('#sheet .x').onclick=closeSheet;say(l);
+  const r=b.getBoundingClientRect(),y=$('#sheet').getBoundingClientRect().top;if(r.bottom>y-10)scrollBy(0,r.bottom-y+20);
+});
+
+/* ----- 상황 화면 ----- */
+const linesOf=t=>{const seen=new Set(),a=[];for(const s of Object.values(t.steps)){a.push(['you',yours(t,s.s)]);for(const o of s.o){const l=opt(o);if(!seen.has(l.ru)){seen.add(l.ru);a.push(['mine',l])}}}return a};
+const rows=(t,a)=>a.map(([w,l])=>`<div class="row ${w}"><div class="who">${w==='you'?t.face+' '+(t.who==='child'?'아이':'학부모'):'🧑‍🏫 선생님'}</div>${text(l)}${snd(l)}</div>`).join('');
+const modeList=t=>{const d=S.done[t.id]||[],n=[1,2,3].find(i=>!d[i]);return `<div class="modes">${MODES.map((m,i)=>`<a href="#${t.id}/${i+1}" class="${n===i+1?'next':''}"><span class="n">${d[i+1]?'✔':i+1}</span><span><b>${m[0]}</b><small>${m[1]}</small></span></a>`).join('')}</div>`};
+function scene(t){
+  L=[];$('#st').textContent=t.e+' '+t.t;$('#sd').textContent=t.d;
+  $('#sb').innerHTML=modeList(t)+'<h2>이 상황에서 쓰는 문장</h2>'+rows(t,linesOf(t));show('scene');
+}
+
+/* ----- 대화 ----- */
+function talk(t,m){
+  L=[];T={t,m,hard:[],n:0};$('#tt').textContent=t.e+' '+t.t;$('#tm').textContent=MODES[m-1][0];$('#back').href='#'+t.id;$('#log').innerHTML='';
+  show('talk');step('a');
+}
+const add=h=>{const d=document.createElement('div');d.innerHTML=h;const el=d.firstElementChild;$('#log').append(el);bottom();return el};
+const bottom=()=>{$('#log').scrollTop=1e6};
+const pad=h=>{$('#pi').innerHTML=h;$('#pad').scrollTop=0;bottom()};
+function step(k){
+  const {t,m}=T,s=t.steps[k],l=yours(t,s.s);T.k=k;
+  if(s.c)add(`<div class="sit">${esc(s.c)}</div>`);
+  const who=t.who==='child'?'아이':'학부모';
+  const b=add(`<div class="bub"><span class="f">${t.face}</span><div class="in"><div class="tx">${m===2?'<div class="ko">👂 소리를 듣고 뜻을 골라 보세요.</div>':text(l)}</div>${snd(l)}</div></div>`);
+  say(l);
+  if(m!==2)return ask(s);
+  const no=shuffle([...new Set(TALK.filter(x=>x.who===t.who).flatMap(x=>Object.values(x.steps)).map(x=>x.s[2]))].filter(x=>x!==l.ko)).slice(0,2);
+  pad(`<p class="q">${who==='아이'?'아이가':'학부모가'} 뭐라고 했을까요?</p><div class="ops">${shuffle([l.ko,...no]).map(x=>`<button class="op" data-k="${esc(x)}"><span class="ko">${esc(x)}</span></button>`).join('')}</div>`);
+  $('#pi').onclick=e=>{const o=e.target.closest('.op');if(!o)return;
+    if(o.dataset.k===l.ko){b.querySelector('.tx').innerHTML=text(l);ask(s)}else if(!o.classList.contains('no')){o.classList.add('no');o.disabled=true;say(l)}};
+}
+function ask(s){
+  const os=s.o.map(opt),only=T.m===3;
+  pad(`<p class="q">${only?'대답을 골라 러시아어로 말해 보세요.':'어떻게 대답할까요?'}</p><div class="ops">${os.map((o,i)=>`<button class="op${only?' only':''}" data-i="${i}">${only?'':`<span class="ru" lang="ru">${esc(o.ru)}</span><span class="pr">[${pron(o.pr)}]</span>`}<span class="ko">${esc(o.ko)}</span></button>`).join('')}</div>`);
+  $('#pi').onclick=e=>{const b=e.target.closest('.op');if(!b)return;const o=os[b.dataset.i];hush();only?recall(o):answer(o)};
+}
+function recall(o){
+  pad(`<p class="q">“${esc(o.ko)}”를 러시아어로 소리 내어 말해 보세요.</p><button class="go">정답 보기</button>`);
+  $('#pi').onclick=e=>{if(!e.target.closest('.go'))return;reply(o);
+    pad('<p class="q">잘 떠올랐나요?</p><div class="two"><button class="go soft" data-h="1">어려웠어요</button><button class="go">말했어요</button></div>');
+    $('#pi').onclick=e=>{const b=e.target.closest('.go');if(!b)return;if(b.dataset.h&&!T.hard.some(x=>x.ru===o.ru))T.hard.push(o);next(o)}};
+}
+const reply=o=>{add(`<div class="bub r"><div class="in">${text(o)}${snd(o)}</div></div>`);say(o)};
+function answer(o){
+  reply(o);pad(`<p class="q">듣고 소리 내어 따라 말해 보세요.</p><button class="go">${o.to?'따라 말했어요 ▶':'대화 마치기 ▶'}</button>`);
+  $('#pi').onclick=e=>{if(e.target.closest('.go'))next(o)};
+}
+function next(o){hush();if(o.to)return step(o.to);end()}
+function end(){
+  const {t,m,hard}=T,d=S.done[t.id]=S.done[t.id]||[];d[m]=1;save();
+  const nt=TALK[(TALK.indexOf(t)+1)%TALK.length];
+  add(`<div class="sit"><b style="font-size:20px;color:var(--ink)">🎉 대화를 마쳤어요!</b></div>`);
+  if(hard.length){add('<div class="sit">어려웠던 문장을 한 번 더 들어 보세요.</div>');hard.forEach(l=>add(rows(t,[['mine',l]])))}
+  pad((m<3?`<a class="go" href="#${t.id}/${m+1}">다음 단계: ${MODES[m][0]} ▶</a>`:`<a class="go" href="#${nt.id}">다음 상황: ${nt.e} ${nt.t} ▶</a>`)+`<div class="two" style="margin-top:8px"><button class="go soft" data-re="1">한 번 더</button><a class="go soft" style="flex:1" href="#">상황 고르기</a></div>`);
+  $('#pi').onclick=e=>{if(e.target.closest('[data-re]'))talk(t,m)};
+}
+function route(){
+  hush();$('#pi').onclick=null;const [id,m]=location.hash.slice(1).split('/'),t=TALK.find(x=>x.id===id);
+  if(t&&+m>=1&&+m<=3)talk(t,+m);else if(t)scene(t);else{home();show('home')}
+}
+addEventListener('hashchange',route);route();visit('teacher');
+</script>
+</body>
+</html>

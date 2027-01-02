@@ -21,7 +21,7 @@ const json = (o, status = 200) => new Response(JSON.stringify(o), {
 });
 // 순위 번호 : 풍선 1~3, 기차 4~6, 몬스터 식당 7~9, 나머지는 앞으로 만들 게임
 // 접속을 세는 종류
-const KINDS = ["site", "balloon", "train", "monster", "pet", "bomb"];
+const KINDS = ["site", "balloon", "train", "monster", "pet", "bomb", "teacher"];
 const okLevel = l => Number.isInteger(l) && l >= 1 && l <= 30;
 
 let ready = false;
@@ -127,7 +127,7 @@ th{font-size:14px;color:var(--sub)}th,td{padding:9px 8px;border-bottom:1px solid
 <section><form id="f"><input id="k" type="password" autocomplete="current-password" placeholder="관리 비밀번호" aria-label="관리 비밀번호"><button class="main">접속자 보기</button></form><p id="m" role="status"></p><div id="v"></div></section>
 <section><h2>🏆 순위</h2><div class="tabs" id="t"></div><div class="levels" id="l"></div><p class="note">기록을 지우려면 위에 관리 비밀번호를 넣고 ✕ 를 누르세요.</p></section>
 <script>
-const A=["🐯","🦊","🐰","🐻","🐼","🐱","🐶","🐸","🦁","🐵","🐧","🦄"],GAMES=["🎈 풍선 팡!","🚂 글자 기차","👾 몬스터 식당"],KIND=[["site","📱 접속 기기"],["balloon","🎈 풍선"],["train","🚂 기차"],["monster","👾 몬스터"],["pet","🥚 동물"],["bomb","💣 폭탄"]];
+const A=["🐯","🦊","🐰","🐻","🐼","🐱","🐶","🐸","🦁","🐵","🐧","🦄"],GAMES=["🎈 풍선 팡!","🚂 글자 기차","👾 몬스터 식당"],KIND=[["site","📱 접속 기기"],["balloon","🎈 풍선"],["train","🚂 기차"],["monster","👾 몬스터"],["pet","🥚 동물"],["bomb","💣 폭탄"],["teacher","🧑‍🏫 선생님"]];
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const say=(x,ok)=>{$("m").textContent=x;$("m").className=ok?"ok":""};
 const kday=a=>new Date(a+9*3600e3).toISOString().slice(0,10);

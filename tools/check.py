@@ -14,7 +14,7 @@ sys.dont_write_bytecode = True
 import make_audio as audio
 
 ROOT = audio.ROOT
-DATA_FILES = ("data.js", "pet-data.js", "monster-data.js", "bomb-data.js")
+DATA_FILES = ("data.js", "pet-data.js", "monster-data.js", "bomb-data.js", "teacher-data.js")
 LINK = re.compile(r'((?:src|href)=")([\w./-]+\.(?:js|css))(?:\?v=([\w.]*))?(")')
 LATIN, HANGUL, CYRILLIC = re.compile("[A-Za-z]"), re.compile("[가-힣ㄱ-ㅎㅏ-ㅣ]"), re.compile("[А-Яа-яЁё]")
 
@@ -86,6 +86,43 @@ def check_data(d):
     return bad
 
 
+def check_teacher(d):
+    """선생님용 : 한글 발음, 세게 읽는 곳 표시, 대화가 끝까지 이어지는지."""
+    bad = []
+
+    def line(where, ru, pron, ko):
+        bad.extend(check_row(where, ko, ru))
+        if CYRILLIC.search(pron) or LATIN.search(pron) or not HANGUL.search(pron):
+            bad.append(f"{where} '{ru}': 발음은 한글로만")
+        if pron.count("*") < 2 and len(ru) > 9 or pron.count("*") % 2:
+            bad.append(f"{where} '{ru}': 세게 읽는 곳 * 표시 확인")
+
+    for t in d["TALK"]:
+        where, steps, seen, todo = "TALK " + t["id"], t["steps"], set(), ["a"]
+        while todo:
+            k = todo.pop()
+            if k in seen:
+                continue
+            seen.add(k)
+            if k not in steps:
+                bad.append(f"{where}: '{k}' 가 없음")
+                continue
+            line(where, *steps[k]["s"][:3])
+            for o in steps[k]["o"]:
+                line(where, *o[:3])
+                if len(o) > 4:
+                    line(where, o[4], o[5], o[2])
+                if o[3]:
+                    todo.append(o[3])
+        bad += [f"{where}: '{k}' 로 가는 길이 없음" for k in steps if k not in seen]
+    for name, rows in d["SOS"].items():
+        for x in rows:
+            line("SOS " + name, *x[1:4])
+            if len(x) > 4:
+                line("SOS " + name, x[4], x[5], x[3])
+    return bad
+
+
 def git(*args):
     return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, check=True).stdout.decode("utf-8")
 
@@ -97,7 +134,7 @@ def check_audio(d, pushing):
     else:
         have = {p.name for p in audio.OUT.glob("*.mp3")}
     bad = []
-    for lang, texts in zip(("ko", "ru"), audio.collect(d)):
+    for lang, texts in zip(audio.LANGS, audio.collect(d)):
         for t in texts:
             if not audio.clean(t, lang) and (lang, t) not in audio.SPECIAL:
                 continue
@@ -117,7 +154,7 @@ def main():
         d = {}
         for f in DATA_FILES:
             d.update(audio.read_consts((ROOT / f).read_text(encoding="utf-8")))
-        bad += check_data(d) + check_audio(d, pushing)
+        bad += check_data(d) + check_teacher(d) + check_audio(d, pushing)
     except (ValueError, IndexError, KeyError) as e:
         bad.append(f"데이터 파일을 읽을 수 없음 (쉼표·따옴표·괄호 확인): {e!r}")
     if pushing and git("status", "--porcelain").strip():

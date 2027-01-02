@@ -1,5 +1,5 @@
 """
-data.js, pet-data.js, monster-data.js, bomb-data.js 에 있는 모든 한국어·러시아어 문장을 mp3 로 만들어 ../audio/ 에 저장합니다.
+data.js, pet-data.js, monster-data.js, bomb-data.js, teacher-data.js 에 있는 모든 한국어·러시아어 문장을 mp3 로 만들어 ../audio/ 에 저장합니다.
 Создаёт mp3 для всех корейских и русских фраз из data.js.
 
 사용법 / Запуск:
@@ -13,7 +13,11 @@ import asyncio, json, re, sys, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "audio"
-VOICES = {"ko": "ko-KR-SunHiNeural", "ru": "ru-RU-SvetlanaNeural"}
+# rc = 아이, rp = 학부모 (선생님용 회화에서 서로 다른 사람처럼 들리게)
+LANGS = ("ko", "ru", "rc", "rp")
+VOICES = {"ko": "ko-KR-SunHiNeural", "ru": "ru-RU-SvetlanaNeural",
+          "rc": "ru-RU-SvetlanaNeural", "rp": "ru-RU-SvetlanaNeural"}
+PITCH = {"rc": "+45Hz", "rp": "-25Hz"}
 RATE = "-10%"          # 아이들이 알아듣기 쉽게 조금 느리게 / чуть медленнее
 PARALLEL = 4
 # 기본 목소리로는 잘 안 들리는 단어 : (목소리, 빠르기, 읽을 글자)
@@ -94,7 +98,15 @@ def collect(d: dict):
     for it in d.get("PETS", []):
         ko.update((it[2], it[4]))
         ru.update((it[3], it[5]))
-    return sorted(ko), sorted(ru)
+    rc, rp = set(), set()          # 선생님용 러시아어
+    mine = [o[:3] + o[4:] for t in d.get("TALK", []) for s in t["steps"].values() for o in s["o"]]
+    mine += [x[1:] for rows in d.get("SOS", {}).values() for x in rows]
+    for m in mine:
+        ru.add(m[0])
+        ru.update(m[3:4])                     # 남자 선생님이 말할 때 달라지는 문장
+    for t in d.get("TALK", []):
+        (rc if t["who"] == "child" else rp).update(s["s"][0] for s in t["steps"].values())
+    return sorted(ko), sorted(ru), sorted(rc), sorted(rp)
 
 
 def clean(text: str, lang: str) -> str:
@@ -113,12 +125,17 @@ async def make_one(sem, edge_tts, lang, text, force):
     async with sem:
         for attempt in range(3):
             try:
-                await edge_tts.Communicate(spoken, voice, rate=rate).save(str(path))
+                # 응답이 없으면 끊고 다시 시도. 다 받은 뒤에만 제 이름으로 바꿔 만들다 만 파일이 남지 않게 한다
+                part = path.with_suffix(".part")
+                job = edge_tts.Communicate(spoken, voice, rate=rate, pitch=PITCH.get(lang, "+0Hz")).save(str(part))
+                await asyncio.wait_for(job, 20)
+                part.replace(path)
                 return "ok"
             except Exception as e:  # noqa
                 err = e
                 await asyncio.sleep(2 * (attempt + 1))
-        print("FAIL", lang, text, err)
+        part.unlink(missing_ok=True)
+        print("FAIL", lang, text, repr(err))
         return "fail"
 
 
@@ -127,12 +144,12 @@ async def main():
     force = "--force" in sys.argv
     OUT.mkdir(exist_ok=True)
     d = read_consts((ROOT / "data.js").read_text(encoding="utf-8"))
-    for f in ("pet-data.js", "monster-data.js", "bomb-data.js"):
+    for f in ("pet-data.js", "monster-data.js", "bomb-data.js", "teacher-data.js"):
         d.update(read_consts((ROOT / f).read_text(encoding="utf-8")))
-    ko, ru = collect(d)
-    print(f"한국어 {len(ko)}개 / русских {len(ru)}")
+    texts = dict(zip(LANGS, collect(d)))
+    print(" / ".join(f"{k} {len(v)}" for k, v in texts.items()))
     sem = asyncio.Semaphore(PARALLEL)
-    jobs = [make_one(sem, edge_tts, "ko", t, force) for t in ko] + [make_one(sem, edge_tts, "ru", t, force) for t in ru]
+    jobs = [make_one(sem, edge_tts, k, t, force) for k, v in texts.items() for t in v]
     res = {}
     for n, coro in enumerate(asyncio.as_completed(jobs), 1):
         r = await coro
