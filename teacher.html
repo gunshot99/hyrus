@@ -22,6 +22,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .me{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--sub);margin-bottom:12px;flex-wrap:wrap}
 .me button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;color:var(--ink)}
 .me button[aria-pressed=true]{background:var(--pri2);border-color:var(--pri);color:var(--pri);font-weight:700}
+.me small{flex-basis:100%;font-size:13px}.gd{display:inline-block;font-size:12.5px;font-weight:700;color:#7a4b00;background:#fff0c7;border-radius:8px;padding:2px 8px;margin-top:5px}
 .list{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
 .sc{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px;text-decoration:none;color:inherit}
 .sc .e{font-size:32px}.sc b{font-size:18px;display:block}.sc small{color:var(--sub);font-size:14px}.sc .st{margin-left:auto;font-size:13px;color:var(--ok);white-space:nowrap;font-weight:700}
@@ -119,7 +120,7 @@ details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:
 
 <script src="visit.js?v=6d54bbbd"></script>
 <script src="data.js?v=79d7ae4a"></script>
-<script src="teacher-data.js?v=97bbe822"></script>
+<script src="teacher-data.js?v=87473abe"></script>
 <script src="tools.js?v=0ccb6ad5"></script>
 <script>
 /* ===== 선생님용 러시아어 : 상황별 회화, 급할 때 바로 쓰기 =====
@@ -130,14 +131,18 @@ let S={g:'f',tab:'today',done:{},d:{},day:{},days:0,abc:{},...store.get(KEY,{})}
 const save=()=>store.set(KEY,S);
 const pron=p=>esc(p).replace(/\*([^*]+)\*/g,'<b>$1</b>');
 /* 선생님 말 : 남자일 때 달라지는 문장 */
-const mine=(ru,pr,ko,mr,mp)=>S.g==='m'?{ru:mr||ru,pr:mp||pr,ko,v:'ru'}:{ru,pr,ko,v:'ru'};
+const mine=(ru,pr,ko,mr,mp)=>({ru:S.g==='m'&&mr||ru,pr:S.g==='m'&&mp||pr,ko,v:'ru',alt:!!mr});
+const GD='<div class="gd">👥 남녀 표현이 달라요</div>';
+/* 바뀌는 문장이 있는 화면에서만 보이는 단추 */
+const meBar=()=>`<span>말하는 사람</span><button data-g="f" aria-pressed="${S.g==='f'}">여자 선생님</button><button data-g="m" aria-pressed="${S.g==='m'}">남자 선생님</button><small>목소리는 같고 표현만 달라져요</small>`;
+function showMe(on){const m=$('#me');m.style.display=on?'':'none';m.innerHTML=on?meBar():''}
 const yours=(t,s)=>({ru:s[0],pr:s[1],ko:s[2],v:t.who==='child'?'rc':'rp'});
 const opt=o=>({...mine(o[0],o[1],o[2],o[4],o[5]),to:o[3]});
 function say(l,slow){stopRec();voice.onended=null;voice.defaultPlaybackRate=voice.playbackRate=slow?.65:1;speak(l.ru,l.v)}
 /* 화면에 나온 문장은 번호로 기억해 두고 소리 단추가 찾아 쓴다 */
 let L=[];
 const snd=l=>{const i=L.push(l)-1;return `<div class="snd"><button data-s="${i}">🔊 듣기</button><button data-s="${i}" data-slow="1">🐢 천천히</button></div>`};
-const text=l=>`<div class="ru" lang="ru">${esc(l.ru)}</div><div class="pr">[${pron(l.pr)}]</div><div class="ko">${esc(l.ko)}</div>`;
+const text=l=>`<div class="ru" lang="ru">${esc(l.ru)}</div><div class="pr">[${pron(l.pr)}]</div><div class="ko">${esc(l.ko)}</div>${l.alt?GD:''}`;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)say(L[b.dataset.s],b.dataset.slow)});
 
 /* ----- 첫 화면 ----- */
@@ -145,10 +150,9 @@ const list=a=>`<div class="list">${a.map(t=>{const d=S.done[t.id]||[],n=[1,2,3].
 function home(){
   L=[];closeSheet();
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===S.tab));
-  $('#me').hidden=S.tab==='how';$('#me').style.display=S.tab==='how'?'none':'';
-  $('#me').innerHTML=`<span>말하는 사람</span><button data-g="f" aria-pressed="${S.g==='f'}">여자 선생님</button><button data-g="m" aria-pressed="${S.g==='m'}">남자 선생님</button>`;
+  showMe(S.tab==='sos'||S.tab==='today'&&(p=>[...p.neu,...p.due,...S.day.list,...Object.keys(S.d).filter(k=>POOL.has(k))].some(k=>line(k).alt))(plan()));
   $('#body').innerHTML=S.tab==='today'?todayHome():S.tab==='talk'?list(TALK.filter(t=>!t.more))+'<h2>📞 학부모 전화 더 배우기</h2>'+list(TALK.filter(t=>t.more))
-  :S.tab==='sos'?'<p class="ko" style="margin:0">누르면 바로 소리가 나고, 아이에게 보여 줄 큰 글씨가 아래에 나와요.</p>'+Object.entries(SOS).map(([k,v])=>`<h2>${k}</h2><div class="sos">${v.map(x=>{const l=mine(x[1],x[2],x[3],x[4],x[5]),i=L.push(l)-1;return `<button data-sos="${i}"><span class="e">${x[0]}</span><b>${esc(l.ko)}</b><small lang="ru">${esc(l.ru)}</small></button>`}).join('')}</div>`).join(''):abcHome()+GUIDE;
+  :S.tab==='sos'?'<p class="ko" style="margin:0">누르면 바로 소리가 나고, 아이에게 보여 줄 큰 글씨가 아래에 나와요.</p>'+Object.entries(SOS).map(([k,v])=>`<h2>${k}</h2><div class="sos">${v.map(x=>{const l=mine(x[1],x[2],x[3],x[4],x[5]),i=L.push(l)-1;return `<button data-sos="${i}"><span class="e">${x[0]}</span><b>${esc(l.ko)}</b><small lang="ru">${esc(l.ru)}</small>${l.alt?GD:''}</button>`}).join('')}</div>`).join(''):abcHome()+GUIDE;
   find();
 }
 /* ----- 글자 읽기 ----- */
@@ -187,23 +191,26 @@ function score(ko,ru,q,words,stems){
   const j=jamo(k),has=f=>f.some(x=>j.includes(x));
   return stems.length&&stems.every(has)?1:words.length>1&&stems[0][0].length>3&&has(stems[0])?.6:words.length>1&&stems.some(f=>f[0].length>3&&has(f))?.5:0;
 }
+/* 아이들 화면의 문장도 말하는 사람에 맞춘다 */
+const kid=x=>{const g=GENDER[x[2]];return {ru:g?g[S.g==='m'?1:0]:x[2],ko:x[1],v:'ru',alt:!!g}};
 function allLines(){
   const a=[],add=(l,from,href,g)=>a.push({l,from,href,g});
   for(const [k,v] of Object.entries(SOS))for(const x of v)add(mine(x[1],x[2],x[3],x[4],x[5]),k,'',0);
   for(const t of TALK)for(const [w,l] of linesOf(t))add(l,`${t.e} ${t.t}`,'#'+t.id,w==='mine'?0:t.who==='child'?1:2);
-  for(const [n,d] of [['단어',VOC],['표현',PH],['학부모',PAR]])for(const [k,v] of Object.entries(d))for(const x of v)add({ru:x[2],ko:x[1],v:'ru',e:x[0]},`${n} · ${k.split(' / ')[0]}`,'',3);
-  for(const [k,v] of Object.entries(DLG))for(const x of v)add({ru:x[2],ko:x[1],v:'ru'},`대화 · ${k.split(' / ')[0]}`,'',3);
+  for(const [n,d] of [['단어',VOC],['표현',PH],['학부모',PAR]])for(const [k,v] of Object.entries(d))for(const x of v)add({...kid(x),e:x[0]},`${n} · ${k.split(' / ')[0]}`,'',3);
+  for(const [k,v] of Object.entries(DLG))for(const x of v)add(kid(x),`대화 · ${k.split(' / ')[0]}`,'',3);
   return a;
 }
 function find(){
   const raw=$('#q').value.trim().replace(/[ㄱ-ㅎㅏ-ㅣ]+$/,''),q=flat(raw),on=!!$('#q').value;   /* 아직 쓰는 중인 글자(ㅍ)는 빼고 찾는다 */
   $('#qx').hidden=!on;if(!on)return;
-  if(!q){$('#body').innerHTML='';return}
+  if(!q){showMe(false);$('#body').innerHTML='';return}
   L=[];closeSheet();document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',false));
   const words=raw.split(/\s+/).map(flat).filter(Boolean),stems=words.map(w=>{const x=w.replace(ENDS,'');return x.length>1||(x&&x===w)?x:x?w:''}).filter(Boolean).map(forms);
   const seen=new Set(),hit=allLines().map(x=>({...x,s:score(x.l.ko,x.l.ru,q,words,stems)})).filter((x,i,a)=>x.s>=1||(x.s&&!a.some(y=>y.s>x.s))).sort((a,b)=>b.s-a.s||a.l.ko.length-b.l.ko.length).filter(x=>{const k=(x.g===3?0:x.g)+x.l.ru+(x.g===3?x.l.ko:'');return seen.has(k)?false:seen.add(k)});
+  showMe(hit.some(x=>x.l.alt));
   const mark=ko=>{let h=esc(ko);const w=raw.includes(' ')?raw.split(/\s+/).concat(raw):[raw];for(const x of w.sort((a,b)=>b.length-a.length)){const e=esc(x);if(x&&h.includes(e)){h=h.replace(e,`<mark>${e}</mark>`);break}}return h};
-  const row=x=>`<div class="row ${x.g===1||x.g===2?'you':'mine'}"><div class="ko" style="font-size:17px;font-weight:700">${x.l.e?x.l.e+' ':''}${mark(x.l.ko)}</div><div class="ru" lang="ru">${esc(x.l.ru)}</div>${x.l.pr?`<div class="pr">[${pron(x.l.pr)}]</div>`:''}${snd(x.l)}<div class="who" style="margin-top:6px">${x.href?`<a href="${x.href}">${esc(x.from)} 회화 보기 ›</a>`:esc(x.from)}</div></div>`;
+  const row=x=>`<div class="row ${x.g===1||x.g===2?'you':'mine'}"><div class="ko" style="font-size:17px;font-weight:700">${x.l.e?x.l.e+' ':''}${mark(x.l.ko)}</div><div class="ru" lang="ru">${esc(x.l.ru)}</div>${x.l.pr?`<div class="pr">[${pron(x.l.pr)}]</div>`:''}${x.l.alt?GD:''}${snd(x.l)}<div class="who" style="margin-top:6px">${x.href?`<a href="${x.href}">${esc(x.from)} 회화 보기 ›</a>`:esc(x.from)}</div></div>`;
   const G=[['🧑‍🏫 선생님이 하는 말',0],['🧒 아이가 하는 말',1],['👩 학부모가 하는 말',2],['📚 단어와 표현',3]];
   const MAX=20;
   $('#body').innerHTML=hit.length?`<p class="ko" role="status" style="margin:0">‘${esc(raw)}’ 검색 결과 ${hit.length}개${hit[0].s<1?' · 딱 맞는 문장이 없어 비슷한 것을 보여 드려요':''}</p>`+G.map(([t,g])=>[t,hit.filter(x=>x.g===g)]).filter(x=>x[1].length).sort((a,b)=>b[1][0].s-a[1][0].s).map(([t,a])=>`<h2>${t} ${a.length}</h2>${a.slice(0,MAX).map(row).join('')}${a.length>MAX?`<details><summary>${a.length-MAX}개 더 보기</summary>${a.slice(MAX).map(row).join('')}</details>`:''}`).join('')
@@ -213,7 +220,9 @@ $('#q').oninput=()=>$('#q').value?find():home();
 $('#q').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)e.target.blur();else if(e.key==='Escape'){e.target.value='';home()}};
 $('#qx').onclick=()=>{$('#q').value='';home();$('#q').focus()};
 $('.tabs').onclick=e=>{const b=e.target.closest('button');if(b){$('#q').value='';S.tab=b.dataset.t;save();hush();home()}};
-$('#me').onclick=e=>{const b=e.target.closest('button');if(b){S.g=b.dataset.g;save();home()}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;S.g=b.dataset.g;save();hush();
+  const t=TALK.find(x=>'#'+x.id===location.hash);if(t)scene(t);else home();
+  const again=document.querySelector(`.screen.on [data-g="${S.g}"]`);if(again)again.focus({preventScroll:true})});
 function closeSheet(){$('#sheet').hidden=true;document.body.classList.remove('sheet');document.querySelectorAll('.sos .on').forEach(b=>b.classList.remove('on'))}
 $('#body').addEventListener('click',e=>{
   const b=e.target.closest('[data-sos]');if(!b)return;const l=L[b.dataset.sos];
@@ -228,8 +237,8 @@ const linesOf=t=>{const seen=new Set(),a=[];for(const s of Object.values(t.steps
 const rows=(t,a)=>a.map(([w,l])=>`<div class="row ${w}"><div class="who">${w==='you'?t.face+' '+(t.who==='child'?'아이':'학부모'):'🧑‍🏫 선생님'}</div>${text(l)}${snd(l)}</div>`).join('');
 const modeList=t=>{const d=S.done[t.id]||[],n=[1,2,3].find(i=>!d[i]);return `<div class="modes">${MODES.map((m,i)=>`<a href="#${t.id}/${i+1}" class="${n===i+1?'next':''}"><span class="n">${d[i+1]?'✔':i+1}</span><span><b>${m[0]}</b><small>${m[1]}</small></span></a>`).join('')}</div>`};
 function scene(t){
-  L=[];$('#st').textContent=t.e+' '+t.t;$('#sd').textContent=t.d;
-  $('#sb').innerHTML=modeList(t)+'<h2>이 상황에서 쓰는 문장</h2>'+rows(t,linesOf(t));show('scene');
+  const at=$('#scene').classList.contains('on')?scrollY:0;L=[];$('#st').textContent=t.e+' '+t.t;$('#sd').textContent=t.d;
+  const a=linesOf(t);$('#sb').innerHTML=(a.some(x=>x[1].alt)?`<div class="me">${meBar()}</div>`:'')+modeList(t)+'<h2>이 상황에서 쓰는 문장</h2>'+rows(t,a);show('scene');if(at)scrollTo(0,at);
 }
 
 /* ----- 글자 묶음 화면과 읽기 연습 ----- */
@@ -296,7 +305,7 @@ function step(k){
 }
 function ask(s){
   const os=s.o.map(opt),only=T.m===3;
-  pad(`<p class="q">${only?'대답을 골라 러시아어로 말해 보세요.':'어떻게 대답할까요?'}</p><div class="ops">${os.map((o,i)=>`<button class="op${only?' only':''}" data-i="${i}">${only?'':`<span class="ru" lang="ru">${esc(o.ru)}</span><span class="pr">[${pron(o.pr)}]</span>`}<span class="ko">${esc(o.ko)}</span></button>`).join('')}</div>`);
+  pad(`<p class="q">${only?'대답을 골라 러시아어로 말해 보세요.':'어떻게 대답할까요?'}</p><div class="ops">${os.map((o,i)=>`<button class="op${only?' only':''}" data-i="${i}">${only?'':`<span class="ru" lang="ru">${esc(o.ru)}</span><span class="pr">[${pron(o.pr)}]</span>`}<span class="ko">${esc(o.ko)}</span>${o.alt?GD:''}</button>`).join('')}</div>`);
   $('#pi').onclick=e=>{const b=e.target.closest('.op');if(!b)return;const o=os[b.dataset.i];hush();only?recall(o):answer(o)};
 }
 function recall(o){

@@ -123,6 +123,12 @@ def check_teacher(d):
     for n in d["NAMES"]:
         for i in range(0, len(n), 2):
             line("NAMES", n[i], n[i + 1], "이름")
+    used = {r[2] for n in ("PH", "VOC", "PAR") for v in d[n].values() for r in v} | {r[2] for v in d["DLG"].values() for r in v}
+    for k, v in d["GENDER"].items():
+        if k not in used:
+            bad.append(f"GENDER '{k}': data.js 에 없는 문장")
+        if len(v) != 2 or any(LATIN.search(x) or HANGUL.search(x) or "(" in x for x in v):
+            bad.append(f"GENDER '{k}': [여자, 남자] 두 문장을 확인")
     for x in d["FAMILY"]:
         line("FAMILY", *x)
     for name, rows in d["SOS"].items():
