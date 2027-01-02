@@ -14,7 +14,7 @@ sys.dont_write_bytecode = True
 import make_audio as audio
 
 ROOT = audio.ROOT
-DATA_FILES = ("data.js", "pet-data.js", "monster-data.js")
+DATA_FILES = ("data.js", "pet-data.js", "monster-data.js", "bomb-data.js")
 LINK = re.compile(r'((?:src|href)=")([\w./-]+\.(?:js|css))(?:\?v=([\w.]*))?(")')
 LATIN, HANGUL, CYRILLIC = re.compile("[A-Za-z]"), re.compile("[가-힣ㄱ-ㅎㅏ-ㅣ]"), re.compile("[А-Яа-яЁё]")
 
@@ -67,7 +67,7 @@ def check_row(where, ko, ru, pron=None):
 def check_data(d):
     bad = []
     groups = [(f"{n} {k}", v) for n in ("PH", "VOC", "PAR", "DLG") for k, v in d[n].items()]
-    groups += [(n, d[n]) for n in ("FEED", "CARE", "SAY", "ORDER1", "ORDER2", "ORDER3")]
+    groups += [(n, d[n]) for n in ("FEED", "CARE", "SAY", "ORDER1", "ORDER2", "ORDER3", "MISSION")]
     for where, rows in groups:
         seen = set()
         for r in rows:

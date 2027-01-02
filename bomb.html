@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>폭탄 돌리기 · Бомбочка | 학교 한국어 도우미</title>
+<link rel="stylesheet" href="game.css?v=75c2b92b">
+<link rel="stylesheet" href="art.css?v=b26274c2">
+<style>
+.hero{display:flex;justify-content:center;height:130px;margin-top:8px}
+.hero .art{height:100%;width:auto}
+.how{margin:0;padding-left:22px;font-size:16px;line-height:1.55}
+.how span{color:var(--sub);font-size:14px;display:block}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.pick:last-child{margin-bottom:0}
+.pick.two{grid-template-columns:repeat(2,1fr)}
+.pick button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:11px 5px;font-weight:700;font-size:15px;line-height:1.3;word-break:keep-all}
+.pick small{display:block;font-weight:400;font-size:12.5px;color:var(--sub)}
+.pick button.on{background:var(--pri);border-color:var(--pri);color:#fff}.pick button.on small{color:#fff}
+.panel h3{font-size:16px;margin:0 0 8px}
+#topic{width:100%;font:inherit;font-weight:700;padding:13px 10px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);margin-bottom:16px}
+#play.on{background:#ffcf6b}
+#play::before{content:"";position:absolute;left:50%;top:40%;width:240vmax;height:240vmax;margin:-120vmax;background:repeating-conic-gradient(#ffe08f 0 10deg,#ffcf6b 10deg 20deg);z-index:-1}
+#play.water.on{background:#8fd6f7}#play.water::before{background:repeating-conic-gradient(#b9e8fd 0 10deg,#97d9f8 10deg 20deg)}
+.hud b{flex:1;text-align:center;font-size:17px}
+#stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5vh;padding:8px 14px}
+#bomb{height:32vh;aspect-ratio:200/214;flex:0 1 auto;min-height:0;border:0;background:none;padding:0}
+#bomb .art{width:100%;height:100%}
+#bomb.tick .art{animation:tick .16s ease-out}
+#bomb.hot .art{filter:drop-shadow(0 0 16px #ff3b2f)}
+.spark{transform-box:fill-box;transform-origin:center;animation:spark .25s linear infinite alternate}
+#card{background:#fff;border-radius:26px;box-shadow:0 6px 0 #17324d2b;padding:1.6vh 22px 2vh;width:min(100%,620px);text-align:center;min-height:25vh;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#card .e{font-size:min(15vh,32vw);line-height:1.1}
+#card .k{font-size:min(8vh,12vw);font-weight:700;line-height:1.2;word-break:keep-all}
+#card.read .k{font-size:min(14vh,17vw)}
+#card .r{line-height:1.3;font-size:min(3.2vh,20px);color:var(--sub);min-height:1.3em}
+#btns{display:flex;gap:10px;padding:10px 12px calc(12px + env(safe-area-inset-bottom));max-width:720px;width:100%;margin:0 auto}
+#btns button{border:0;border-radius:18px;font-weight:700;min-height:68px;padding:6px 8px;line-height:1.25}
+#hint{flex:0 0 31%;background:#fff;font-size:16px}
+#pass{flex:1;background:var(--pri);color:#fff;font-size:clamp(16px,4.9vw,22px);word-break:keep-all;box-shadow:0 5px 0 #1d47b5}
+#btns small{display:block;font-weight:400;font-size:13px}
+#btns button:disabled{opacity:.55}
+#rest{position:absolute;inset:0;background:#17324dcc;color:#fff;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;border:0;font-size:24px;font-weight:700;width:100%}
+#rest[hidden]{display:none}
+#play.shake #stage{animation:quake .5s linear}
+#bang{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:#fff3c4;animation:flash .25s;overflow:hidden}
+#bang[hidden]{display:none}
+#bang b{font-size:min(38vw,42vh);line-height:1;animation:bang .5s cubic-bezier(.2,1.6,.4,1)}
+#play.water #bang{background:#cdeffd}
+#done .wrap{display:flex;flex-direction:column;justify-content:center;min-height:100vh;max-width:720px}
+#done .e{font-size:min(20vh,110px);line-height:1.1}
+#done .k{font-size:clamp(27px,7.4vw,46px);font-weight:700;line-height:1.25;word-break:keep-all;margin:6px 0}
+#done .r{font-size:17px;color:var(--sub);margin:0 0 12px}
+#done .panel{text-align:center}
+.say{display:flex;gap:10px;justify-content:center}
+.say button{border:0;border-radius:14px;background:#eaf2ff;padding:12px 18px;font-weight:700;font-size:17px}
+.row{display:flex;gap:10px}
+@keyframes tick{50%{transform:scale(1.07)}}
+@keyframes spark{from{transform:scale(.7) rotate(0)}to{transform:scale(1.25) rotate(40deg)}}
+@keyframes quake{20%{transform:translate(-9px,5px)}40%{transform:translate(8px,-6px)}60%{transform:translate(-6px,-4px)}80%{transform:translate(5px,4px)}}
+@keyframes flash{from{background:#fff}}
+@keyframes bang{from{transform:scale(.1) rotate(-25deg)}}
+@media(orientation:landscape){
+  #stage{flex-direction:row;gap:3vw}#bomb{height:min(56vh,38vw)}#card{width:min(52vw,760px);min-height:50vh}#card .e{font-size:min(30vh,22vw)}#card .k{font-size:min(13vh,7vw)}#card.read .k{font-size:min(22vh,10vw)}#card .r{font-size:min(5vh,26px)}
+  #done .e{font-size:min(20vh,150px)}
+}
+@media(orientation:landscape) and (max-height:480px){.hud{padding:4px 10px}#btns{padding:5px 10px 7px}#btns button{min-height:48px;font-size:17px}#done .wrap{padding-top:6px;padding-bottom:10px}#done .k{font-size:26px}#done h2{margin:0}}
+@media(prefers-reduced-motion:reduce){#bomb .art,.spark,#play.shake #stage,#bang b{animation:none!important}}
+</style>
+</head>
+<body>
+<section class="screen on" id="home"><div class="wrap">
+  <div class="top"><a class="back" href="index.html">← 공부하기 · Учиться</a><a class="back" href="monster.html">👾 몬스터 식당 · Кафе</a></div>
+  <div class="hero live" id="hero"></div>
+  <h1 id="title" style="margin-top:8px"></h1>
+  <p class="lead">둘이서, 또는 반 친구들과 함께해요<br>Играйте вдвоём или всем классом</p>
+  <div class="panel">
+    <h3>무엇을 할까요? · Что делаем?</h3><div class="pick" id="mode"></div>
+    <h3>주제 · Тема</h3><select id="topic" aria-label="주제 · Тема"></select>
+    <h3>시간 · Время</h3><div class="pick" id="time"></div>
+    <h3>모양 · Вид</h3><div class="pick two" id="skin"></div>
+  </div>
+  <button class="primary" id="go" style="font-size:22px;margin:0 0 14px">시작! · Начали!</button>
+  <div class="panel"><h2>📖 놀이 방법 · Правила</h2><ol class="how">
+    <li>둥글게 앉아서 태블릿이나 폰을 들어요. TV로 하면 차례로 말해요.<span>Сядьте в круг и возьмите планшет. У телевизора говорите по очереди.</span></li>
+    <li>한국어로 크게 말하고 단추를 눌러 옆 친구에게 줘요.<span>Громко скажи слово по-корейски, нажми кнопку и передай соседу.</span></li>
+    <li>언제 터질지 아무도 몰라요! 터지면 미션을 해요.<span>Никто не знает, когда она лопнет! Тогда выполни задание.</span></li></ol></div>
+</div></section>
+
+<section class="screen" id="play">
+  <div class="hud"><button class="x" id="quit" aria-label="나가기 · Выйти">✕</button><b id="cnt"></b><button class="x" id="pause" aria-label="잠깐 멈춤 · Пауза">⏸</button></div>
+  <div id="stage"><button id="bomb" class="live" tabindex="-1" aria-hidden="true"></button><div id="card"></div></div>
+  <div id="btns"><button id="hint">💡 도움<small>Подсказка</small></button><button id="pass">말했어요! 다음 친구 👉<small>Сказал! Передаю</small></button></div>
+  <button id="rest" hidden>⏸ 잠깐 멈췄어요 · Пауза<span>▶ 눌러서 계속하기 · Продолжить</span></button>
+  <div id="bang" hidden><b></b></div>
+</section>
+
+<section class="screen" id="done"><div class="wrap">
+  <div class="panel"><h2 id="dt"></h2><div class="e" id="me"></div><p class="k" id="mk"></p><p class="r" id="mr"></p>
+    <div class="say"><button id="mko">🔊 한국어</button><button id="mru">🔈 Русский</button></div></div>
+  <button class="primary" id="re" style="font-size:21px">다시 하기 · Ещё раз</button>
+  <div class="row"><button class="second" id="other">🎲 다른 미션<br>Другое задание</button><button class="second" id="set">⚙️ 바꾸기<br>Настройки</button></div>
+</div></section>
+
+<script src="visit.js?v=1a0869b2"></script>
+<script src="data.js?v=79d7ae4a"></script>
+<script src="bomb-data.js?v=9b12c429"></script>
+<script src="art.js?v=1167d3ea"></script>
+<script src="tools.js?v=cc072d34"></script>
+<script>
+/* ===== 폭탄 돌리기 : 말하고 옆 친구에게 넘기기. 탈락과 점수가 없다 ===== */
+const KEY='hyrus_bomb';
+const MODES=[['repeat','👂 따라 말하기','Повтори'],['name','🖼️ 그림 말하기','Назови'],['read','📖 한글 읽기','Прочитай']];
+const TIMES=[['s','짧게','10–20 сек.',10,20],['m','보통','20–40 сек.',20,40],['l','길게','40–70 сек.',40,70]];
+const SKINS=[['bomb','💣 폭탄','Бомбочка'],['water','💧 물풍선','Водяной шарик']];
+const word=x=>({e:x[0],ko:x[1],ru:x[2],pr:x[3]});
+const inPic=new Set(PIC);
+/* 그림만 보고 말하는 방법에서는 그림의 뜻이 분명한 단어만 쓴다 */
+function topics(mode){
+  const t=Object.entries(VOC).map(([k,v])=>[k,v.map(word).filter(w=>mode==='read'?w.ko.length<=6:mode==='name'?inPic.has(w.ko):true)]).filter(x=>x[1].length>=6);
+  const seen=new Set(),all=t.flatMap(x=>x[1]).filter(w=>!seen.has(w.ko)&&seen.add(w.ko));
+  return [['⭐ 모두 섞기 / Все слова',all],...t];
+}
+let S={mode:'name',topic:'',time:'m',skin:'bomb',...store.get(KEY,{})},G=null,mis=null,bag=[];
+
+function bombSvg(skin){
+  const w=skin==='water',c=w?'#5bb8f5':'#4a4a63',d=w?'#1f78b8':'#26263a',f=w?INK:'#fff';
+  const eye=x=>C_(x,112,17,'#fff',d,3)+`<g class="pupil">${C_(x,114,9,INK)+C_(x+3,110,3.4,'#fff')}</g>`;
+  return `<svg class="art" viewBox="0 -14 200 214" aria-hidden="true"><g class="all">
+  ${w?P_('M84 50l-8-24q24 12 48 0l-8 24z',c,d)+P_('M78 40h44',null,'#ff6b6b',8):P_('M100 40Q104 8 136 12q18 4 22-10',null,'#8a5a2c',11)+P_('M100 40Q104 8 136 12q18 4 22-10',null,'#d9a066',5)+`<g class="spark">${P_('M158-14l5 10 11-3-6 10 9 8-12 1 1 12-9-8-9 8 1-12-12-1 9-8-6-10 11 3z','#ffd34d','#ff7b2e',3)}</g><rect x="78" y="34" width="44" height="24" rx="7" fill="#6a6a86" stroke="${d}" stroke-width="5"/>`}
+  ${C_(100,122,72,c,d,6)}${P_('M50 104q8-30 34-38',null,'#fff',9).replace('<path','<path opacity=".55"')}
+  <g class="ey">${eye(74)+eye(126)}</g><g class="eh">${P_('M58 116q16-26 32 0M110 116q16-26 32 0',null,f,6)}</g>
+  ${two(E_(50,140,10,7,'#ff7f98')).replace(/<ellipse/g,'<ellipse opacity=".75"')}
+  <g class="m0">${P_('M84 146q16 12 32 0',null,f,5)}</g><g class="m2">${P_('M76 142h48q-2 30-24 30t-24-30z','#8c2f45',f,4)}</g><g class="m3">${P_('M78 154q7-12 14 0t14 0 14 0',null,f,5)}</g></g></svg>`;
+}
+const water=()=>S.skin==='water';
+function home(){
+  $('#hero').innerHTML=bombSvg(S.skin);$('#title').textContent=water()?'💧 물풍선 돌리기':'💣 폭탄 돌리기';
+  const list=(id,a,k)=>$(id).innerHTML=a.map(x=>`<button data-v="${x[0]}" class="${S[k]===x[0]?'on':''}" aria-pressed="${S[k]===x[0]}">${x[1]}<small>${x[2]}</small></button>`).join('');
+  list('#mode',MODES,'mode');list('#time',TIMES,'time');list('#skin',SKINS,'skin');
+  const t=topics(S.mode);if(!t.some(x=>x[0]===S.topic))S.topic=t[0][0];
+  $('#topic').innerHTML=t.map(x=>`<option value="${esc(x[0])}"${x[0]===S.topic?' selected':''}>${esc(x[0])} (${x[1].length})</option>`).join('');
+  store.set(KEY,S);
+}
+for(const k of ['mode','time','skin'])$('#'+k).onclick=e=>{const b=e.target.closest('button');if(b){S[k]=b.dataset.v;home()}};
+$('#topic').onchange=e=>{S.topic=e.target.value;store.set(KEY,S)};
+
+function start(){
+  unlock();visit('bomb');if(G)G.on=false;
+  const t=TIMES.find(x=>x[0]===S.time),pool=topics(S.mode).find(x=>x[0]===S.topic)[1];
+  /* left : 터질 때까지 남은 시간. 아이들에게는 보여 주지 않는다 */
+  const all=t[3]+Math.random()*(t[4]-t[3]);
+  G={pool,queue:shuffle(pool),all,left:all,beat:.9,n:1,cur:null,busy:true,shown:0,on:true,stop:false,last:0};
+  $('#play').className='screen'+(water()?' water':'');show('play');
+  $('#bang').hidden=$('#rest').hidden=true;$('#bomb').className='live';$('#bomb').innerHTML=bombSvg(S.skin);
+  const g=G;let n=3;
+  voice.muted=true;voice.src=src(g.queue[0].ko,'ko');const p=voice.play();if(p)p.catch(()=>{});   /* 아이폰 소리 허용 */
+  $('#cnt').textContent='준비! · Приготовились!';$('#hint').disabled=$('#pass').disabled=true;
+  const step=()=>{if(!g.on)return;
+    if(n>0){$('#card').className='';$('#card').innerHTML=`<div class="k" style="font-size:min(20vh,40vw)">${n--}</div>`;sfx.tick();setTimeout(step,750)}
+    else{voice.pause();voice.muted=false;next();g.last=performance.now();requestAnimationFrame(loop)}};
+  step();
+}
+function next(){
+  const g=G;if(!g.queue.length){g.queue=shuffle(g.pool);if(g.queue[0]===g.cur)g.queue.push(g.queue.shift())}
+  const w=g.cur=g.queue.shift();g.busy=false;g.shown=0;g.hinted=false;
+  $('#cnt').textContent=`${g.n}번째 친구 · Ход ${g.n}`;$('#hint').disabled=$('#pass').disabled=false;
+  $('#card').className=S.mode==='read'?'read':'';
+  $('#card').innerHTML=S.mode==='read'?`<div class="k">${esc(w.ko)}</div><div class="r"></div>`:`<div class="e">${w.e}</div>${S.mode==='repeat'?`<div class="k">${esc(w.ko)}</div>`:''}<div class="r">${S.mode==='name'?'한국어로 뭐예요? · Как по-корейски?':`[${esc(w.pr)}]`}</div>`;
+  if(S.mode==='repeat')speak(w.ko);
+  if(g.queue[0])fetch(src(g.queue[0].ko,'ko')).catch(()=>{});
+}
+function answer(){const w=G.cur;$('#card').className='';$('#card').innerHTML=`<div class="e">${w.e}</div><div class="k">${esc(w.ko)}</div><div class="r">[${esc(w.pr)}] ${esc(w.ru)}</div>`}
+/* 말하고 넘기기 : 맞는 말을 들려준 뒤 다음 그림 */
+function pass(){
+  const g=G;if(!g||!g.on||g.busy||g.stop||g.shown<.5)return;
+  g.busy=true;g.n++;$('#hint').disabled=$('#pass').disabled=true;sfx.pop(g.n%8);answer();
+  const wait=S.mode==='repeat'||g.hinted?450:1150;if(wait>450)speak(g.cur.ko);
+  const go=()=>{if(G!==g||!g.on)return;if(g.stop)return void setTimeout(go,200);next()};setTimeout(go,wait);
+}
+function hint(){const g=G;if(!g||!g.on||g.busy||g.stop)return;g.hinted=true;answer();speak(g.cur.ko)}
+function loop(now){
+  const g=G;if(!g||!g.on)return;
+  const dt=Math.min((now-g.last)/1000,.25);g.last=now;
+  if(!g.stop){
+    g.left-=dt;g.shown+=dt;g.beat-=dt;
+    if(g.beat<=0){                       /* 똑딱 소리는 점점 빨라진다 */
+      const r=Math.max(0,g.left/g.all);g.beat=r>.5?.9:r>.2?.55:.28;
+      tone([r>.2?820:1050],0,.05,'square',.05);const b=$('#bomb');b.className='live'+(r<=.2?' no hot':'');void b.offsetWidth;b.classList.add('tick');
+    }
+    if(g.left<=0&&!g.busy&&g.shown>1)return bang();   /* 방금 받은 친구에게 바로 터지지 않는다 */
+  }
+  requestAnimationFrame(loop);
+}
+function bang(){
+  const g=G;g.on=false;hush();$('#hint').disabled=$('#pass').disabled=true;
+  if(water())sfx.splash();else sfx.boom();
+  if(navigator.vibrate)navigator.vibrate(300);
+  $('#play').classList.add('shake');$('#bang b').textContent=water()?'💦':'💥';$('#bang').hidden=false;
+  setTimeout(()=>{if(G===g)mission()},1500);
+}
+function mission(){
+  if(!bag.length){bag=shuffle(MISSION);if(bag[0]===mis)bag.push(bag.shift())}
+  mis=bag.shift();
+  $('#dt').textContent=(water()?'💦':'💥')+' 미션! · Задание!';$('#me').textContent=mis[0];$('#mk').textContent=mis[1];$('#mr').textContent=`[${mis[3]}] ${mis[2]}`;
+  if(!$('#done').classList.contains('on')){show('done');party()}
+  sfx.spark();speak(mis[1]);
+}
+function rest(on){if(!G||!G.on)return;G.stop=on;$('#rest').hidden=!on;if(on)hush()}
+function quit(){if(G)G.on=false;G=null;hush();voice.muted=false;show('home');home()}
+$('#go').onclick=$('#re').onclick=start;$('#pass').onclick=pass;$('#hint').onclick=hint;$('#quit').onclick=$('#set').onclick=quit;
+$('#pause').onclick=()=>rest(true);$('#rest').onclick=()=>rest(false);
+$('#other').onclick=mission;$('#mko').onclick=()=>speak(mis[1]);$('#mru').onclick=()=>speak(mis[2],'ru');
+document.addEventListener('visibilitychange',()=>{if(document.hidden)rest(true)});
+/* 키보드와 발표용 리모컨 : 스페이스·엔터·→ 넘기기, H 도움, P 멈춤 */
+addEventListener('keydown',e=>{
+  if(!$('#play').classList.contains('on')||e.repeat)return;
+  const go=[' ','Enter','ArrowRight','PageDown'].includes(e.key);
+  if(G&&G.stop){if(go||/^[pPㅔ]$/.test(e.key)){e.preventDefault();rest(false)}return}
+  if(go&&!(document.activeElement&&['quit','pause','hint'].includes(document.activeElement.id)&&e.key!=='ArrowRight'&&e.key!=='PageDown')){e.preventDefault();pass()}
+  else if(/^[hHㅗ]$/.test(e.key))hint();else if(/^[pPㅔ]$/.test(e.key))rest(true);
+});
+home();
+</script>
+</body>
+</html>

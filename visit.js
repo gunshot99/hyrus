@@ -1,4 +1,4 @@
-/* 일별 접속 기기 수 : 한 기기가 하루에 한 번만 센다. 보내는 것은 종류(site, balloon, train, monster, pet)뿐이고 개인정보는 없다. */
+/* 일별 접속 기기 수 : 한 기기가 하루에 한 번만 센다. 보내는 것은 종류(site, balloon, train, monster, pet, bomb)뿐이고 개인정보는 없다. */
 const VISIT_API="https://hyrus-rank.hyrus-kids.workers.dev";
 function visit(kind){
   try{if(localStorage.getItem('hyrus_nocount'))return}catch(e){return}
