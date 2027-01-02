@@ -26,6 +26,7 @@ let ready = false;
 async function table(db) {
   if (ready) return;
   await db.prepare("CREATE TABLE IF NOT EXISTS scores (level INTEGER NOT NULL, name TEXT NOT NULL, animal INTEGER NOT NULL, score INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (level, name, animal))").run();
+  await db.prepare("CREATE TABLE IF NOT EXISTS visits (day TEXT NOT NULL, kind TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, kind))").run();
   ready = true;
 }
 
@@ -60,6 +61,23 @@ export default {
         return json({ ok: true });
       }
 
+      // 일별 접속 기기 수 : 날짜(한국 시간)와 숫자만 더한다
+      if (url.pathname === "/visit" && req.method === "POST") {
+        if (req.headers.get("origin") !== SITE) return json({ error: "origin" }, 403);
+        const b = await req.json().catch(() => null);
+        if (!b || !["site", "balloon", "train"].includes(b.kind)) return json({ error: "kind" }, 400);
+        const day = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+        await env.DB.prepare("INSERT INTO visits (day, kind, n) VALUES (?, ?, 1) ON CONFLICT (day, kind) DO UPDATE SET n = n + 1").bind(day, b.kind).run();
+        return json({ ok: true });
+      }
+
+      if (url.pathname === "/visits" && req.method === "POST") {
+        const b = await req.json().catch(() => null);
+        if (!env.ADMIN_KEY || !b || b.key !== env.ADMIN_KEY) return json({ error: "key" }, 403);
+        const r = await env.DB.prepare("SELECT day, SUM(CASE kind WHEN 'site' THEN n ELSE 0 END) AS site, SUM(CASE kind WHEN 'balloon' THEN n ELSE 0 END) AS balloon, SUM(CASE kind WHEN 'train' THEN n ELSE 0 END) AS train FROM visits GROUP BY day ORDER BY day DESC LIMIT 60").all();
+        return json({ days: r.results });
+      }
+
       if (url.pathname === "/delete" && req.method === "POST") {
         const b = await req.json().catch(() => null);
         if (!env.ADMIN_KEY || !b || b.key !== env.ADMIN_KEY) return json({ error: "key" }, 403);
@@ -73,11 +91,17 @@ export default {
   },
 };
 
-const ADMIN = `<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>순위 관리</title>
-<style>body{font-family:"Malgun Gothic",sans-serif;max-width:480px;margin:20px auto;padding:0 14px}input,button{font:inherit;padding:10px}input{width:100%;box-sizing:border-box}li{display:flex;gap:12px;align-items:center;margin:6px 0}li span{flex:1}</style>
-<h1>순위 관리</h1><input id="k" type="password" placeholder="관리 비밀번호"><p id="m"></p><div id="l"></div>
+const ADMIN = `<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>한국어 학습 사이트 관리</title>
+<style>body{font-family:"Malgun Gothic",sans-serif;max-width:480px;margin:20px auto;padding:0 14px}input,button{font:inherit;padding:10px}input{width:100%;box-sizing:border-box}li{display:flex;gap:12px;align-items:center;margin:6px 0}li span{flex:1}form{display:flex;gap:8px}form button{white-space:nowrap}table{width:100%;border-collapse:collapse}th,td{padding:8px 6px;border-bottom:1px solid #ccc;text-align:right}th:first-child,td:first-child{text-align:left}</style>
+<h1>사이트 관리</h1><form id="f"><input id="k" type="password" autocomplete="current-password" placeholder="관리 비밀번호"><button>접속자 보기</button></form><p id="m" role="status"></p><div id="v"></div><h1>순위</h1><div id="l"></div>
 <script>
 const A=["🐯","🦊","🐰","🐻","🐼","🐱","🐶","🐸","🦁","🐵","🐧","🦄"];
+f.onsubmit=async e=>{e.preventDefault();m.textContent="";const q=await fetch("/visits",{method:"POST",body:JSON.stringify({key:k.value})});
+if(!q.ok){m.textContent=q.status===403?"비밀번호가 맞지 않습니다.":"불러오지 못했습니다.";return}
+const d=(await q.json()).days;v.textContent="";if(!d.length){m.textContent="아직 집계된 접속이 없습니다.";return}
+const h=document.createElement("h2"),t=document.createElement("table"),p=document.createElement("p");h.textContent="일별 접속 기기 수";p.textContent="한 기기는 하루에 한 번만 셉니다. 최근 60일까지 보입니다.";
+const row=(c,g)=>{const r=t.insertRow();for(const x of c){const y=document.createElement(g);y.textContent=x;r.append(y)}};
+row(["날짜","접속 기기","🎈 풍선","🚂 기차"],"th");for(const x of d)row([x.day+" ("+"일월화수목금토"[new Date(x.day).getUTCDay()]+")",x.site,x.balloon,x.train],"td");v.append(h,t,p)};
 async function draw(){l.textContent="";const G=["🎈 풍선 팡!","🚂 글자 기차"],V=[1,2,3,4,5,6,7,8,9,10,11,12];
 const all=await Promise.all(V.map(v=>fetch("/top?level="+v).then(r=>r.json())));
 for(const v of V){const t=all[v-1].top||[];if(!t.length)continue;
