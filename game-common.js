@@ -32,7 +32,7 @@ document.body.insertAdjacentHTML("afterbegin",`<section class="screen on" id="ho
   </div>
 </div></section>`);
 document.querySelector("#play").insertAdjacentHTML("afterend",`<section class="screen" id="over"><div class="wrap">
-  <div class="panel final"><p>점수 · Очки</p><div class="v" id="fv">0</div><p id="fi"></p><p class="good" id="fb"></p></div>
+  <div class="panel final"><p>점수 · Очки</p><div class="v" id="fv">0</div><p id="fi"></p><p class="good" id="fb"></p><p id="fd"></p></div>
   <div class="panel" id="entry">
     <h2>🏆 10위 안에 들었어요! · Ты в десятке!</h2>
     <div class="slots" id="slots"></div>
@@ -44,33 +44,9 @@ document.querySelector("#play").insertAdjacentHTML("afterend",`<section class="s
   </div>
   <div class="panel" id="review"><h2>👂 다시 들어 봐요 · Послушай ещё раз</h2><div id="revlist"></div></div>
   <button class="primary" id="retry">다시 하기 · Ещё раз</button>
+  <a class="second" href="pet.html">🥚 동물에게 먹이 주기 · Покормить питомца</a>
   <button class="second" id="tohome">순위 보기 · Таблица</button>
 </div></section>`);
-
-const $=s=>document.querySelector(s);
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function fnv(s){const b=new TextEncoder().encode(s);let h=0x811c9dc5;for(const x of b){h^=x;h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')}
-const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
-
-/* ===== 소리 ===== */
-const voice=new Audio();let voiceKey=0;
-const src=(t,l)=>'audio/'+l+'_'+fnv(t)+'.mp3';
-function speak(t,l){
-  l=l||'ko';const key=++voiceKey;
-  if('speechSynthesis' in window)speechSynthesis.cancel();
-  const fb=e=>{
-    if(key!==voiceKey||(e&&e.name==='AbortError')||!('speechSynthesis' in window))return;
-    voiceKey++;const u=new SpeechSynthesisUtterance(t);u.lang=l==='ko'?'ko-KR':'ru-RU';u.rate=.85;speechSynthesis.speak(u)};
-  voice.onerror=()=>fb();voice.src=src(t,l);
-  const p=voice.play();if(p)p.catch(fb);
-}
-function hush(){voiceKey++;voice.pause();if('speechSynthesis' in window)speechSynthesis.cancel()}
-let ac=null;
-function tone(f,t,d,type,v){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=type||'sine';o.frequency.setValueAtTime(f[0],s);o.frequency.exponentialRampToValueAtTime(f[1]||f[0],s+d);g.gain.setValueAtTime(v||.15,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d)}
-const sfx={pop(c){const b=440*Math.pow(2,Math.min(c,10)/12);tone([b*2,b/2],0,.12,'triangle',.25);tone([b*1.5],.08,.12,'sine',.12)},bad(){tone([180,110],0,.25,'sawtooth',.08)},tick(){tone([660],0,.1,'sine',.15)},go(){[392,494].forEach(f=>{tone([f],.1,.18,'square',.05);tone([f],.34,.35,'square',.05)})},end(){[523,659,784,1047].forEach((f,i)=>tone([f],i*.11,.2,'triangle',.15))}};
-function unlock(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
 
 /* ===== 단어 ===== */
 const WORDS=Object.values(VOC).flat().map(x=>({e:x[0],ko:x[1],ru:x[2],pr:x[3]}));
@@ -178,6 +154,7 @@ async function finish(){
   $('#fb').textContent=newBest?'🎉 이 기기 최고 기록! · Новый рекорд!':'';
   const m=[...g.miss.values()].slice(0,8);$('#review').hidden=!m.length;
   $('#revlist').innerHTML=m.map(w=>`<div class="rev"><span class="e">${w.e}</span><span class="t"><b>${esc(w.ko)}</b><span>[${esc(w.pr)}] ${esc(w.ru)}</span></span><button data-t="${esc(w.ko)}" data-l="ko" aria-label="한국어 듣기">🔊</button><button data-t="${esc(w.ru)}" data-l="ru" aria-label="Слушать по-русски"><small>RU</small>🔈</button></div>`).join('');
+  $('#fd').textContent=g.hits?`🍖 먹이 +${addFood(Math.min(6,Math.ceil(g.hits/3)))} · Корм`:'';
   $('#entry').hidden=true;show('over');
   if(!g.score)return;
   const rec=last,{top}=await getTop(abs);if(last!==rec)return;

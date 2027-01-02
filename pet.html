@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>동물 키우기 · Мой питомец | 학교 한국어 도우미</title>
+<link rel="stylesheet" href="game.css?v=3">
+<style>
+h1{font-size:clamp(23px,6.6vw,30px);margin:12px 0 10px}
+#yard{position:relative;height:clamp(230px,36vh,340px);border-radius:18px;overflow:hidden;background:linear-gradient(#bfe6ff 0 66%,#a5dc8c 66%);margin-bottom:12px}
+#bubble{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:max-content;max-width:94%;background:#fff;border-radius:16px;padding:8px 12px;display:flex;align-items:center;gap:10px;z-index:2}
+#bubble[hidden]{display:none}
+#bubble b{word-break:keep-all;display:block;font-size:20px;line-height:1.3}
+#bubble span span{font-size:14px;color:var(--sub)}
+#bubble button{flex:0 0 auto;border:0;border-radius:12px;background:var(--pri);color:#fff;width:48px;height:46px;font-size:20px;padding:0}
+#bubble button.ru{background:#eaf2ff;color:var(--ink);font-size:14px;font-weight:700}
+#pet{position:absolute;left:50%;bottom:22px;border:0;background:none;padding:0;line-height:1;font-size:var(--s,110px);transform:translateX(-50%)}
+#pet i{display:block;font-style:normal;transform-origin:50% 95%;animation:idle 2.4s ease-in-out infinite}
+#pet.egg2 i{animation:shake .7s ease-in-out infinite}
+#pet.yes i{animation:jump .5s ease-out 2}
+#pet.no i{animation:no .4s ease-in-out}
+#pet.born i{animation:born .9s ease-out}
+#crown{position:absolute;left:50%;top:-.34em;transform:translateX(-50%);font-size:.42em}
+@keyframes idle{50%{transform:scale(1.04,.96)}}
+@keyframes shake{25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+@keyframes jump{50%{transform:translateY(-26px)}}
+@keyframes no{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+@keyframes born{0%{transform:scale(.1) rotate(-40deg)}60%{transform:scale(1.25)}100%{transform:none}}
+#stat{display:flex;align-items:center;gap:10px;margin-bottom:12px;background:#fff;border-radius:14px;padding:10px 12px;font-weight:700}
+#grow{flex:1;display:flex;gap:3px}
+#grow i{flex:1;height:14px;border-radius:4px;background:#d3e2ef}
+#grow i.on{background:var(--ok)}
+#grow i.cut{margin-left:6px}
+#items{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#items.n2{grid-template-columns:repeat(2,1fr)}#items.n3{grid-template-columns:repeat(3,1fr)}
+#items button{border:3px solid #fff;background:#fff;border-radius:18px;height:92px;font-size:50px;line-height:1;padding:0}
+#items button:active{background:#eaf2ff}
+#items button.off{opacity:.25}
+#items button.hint{border-color:var(--ok);background:#e2f7e6}
+#items button.ok{border-color:var(--ok)}
+.go{display:block;text-align:center;text-decoration:none;color:inherit;background:var(--sun);border-radius:14px;padding:14px;font-size:17px;font-weight:700;margin-top:10px}
+#act p{margin:0 0 4px;text-align:center;font-size:16px;line-height:1.5}
+#dex{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+#dex button{position:relative;border:0;border-radius:12px;background:#f1f6fb;height:56px;font-size:32px;line-height:1;padding:0}
+#dex button:disabled{color:#9fb2c4;font-size:20px;cursor:default}
+#dex small{position:absolute;right:3px;bottom:2px;font-size:11px;font-weight:700;background:#fff;border-radius:6px;padding:1px 4px}
+@media(prefers-reduced-motion:reduce){#pet i{animation-duration:0s!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="index.html">← 공부하기 · Учиться</a></div>
+  <h1 id="title"></h1>
+  <div id="yard"><div id="bubble" hidden></div><button id="pet" aria-label="동물 · Питомец"><i></i></button></div>
+  <div id="stat"><span id="food"></span><span id="grow" role="img"></span></div>
+  <div id="act" style="margin-bottom:14px"></div>
+  <div class="panel"><h2 id="dexh"></h2><div id="dex"></div></div>
+</div>
+
+<script src="visit.js"></script>
+<script src="pet-data.js"></script>
+<script src="tools.js?v=1"></script>
+<script>
+/* ===== 동물 키우기 : 말을 듣고 맞는 것을 주면 알이 깨지고 자란다 ===== */
+const KEY='hyrus_pet',HATCH=3,ADULT=8,DONE=12;   /* 먹이 12개면 다 자란다 */
+const GIFT=3;                                    /* 하루 첫 방문 선물 */
+const EGGCARE=["🧣","🎵","🤗","📕"];              /* 알일 때 하는 말 */
+/* P.id : PETS 번호, g : 자란 정도, dex : 다 키운 횟수, day : 마지막 방문 */
+let P=store.get(KEY,null),ask=null,prev='',seq=0;
+const today=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+const save=()=>store.set(KEY,P);
+function newEgg(){
+  /* 아직 없는 동물부터. 뒤쪽 네 마리(고래·공룡·용·유니콘)는 다섯 마리를 키운 뒤에 나온다 */
+  const have=i=>P.dex[i],n=Object.keys(P.dex).length;
+  let c=PETS.map((_,i)=>i).filter(i=>!have(i)&&(n>=5||i<PETS.length-4));
+  if(!c.length)c=PETS.map((_,i)=>i);
+  P.id=c[Math.floor(Math.random()*c.length)];P.g=0;save();
+}
+const stage=()=>P.g<HATCH?0:P.g<ADULT?1:2;
+const later=(f,ms)=>{const s=++seq;setTimeout(()=>{if(s===seq)f()},ms)};
+
+function face(cls){
+  const s=stage(),p=PETS[P.id],el=$('#pet');
+  el.style.setProperty('--s',(s===0?92+P.g*6:s===1?60+(P.g-HATCH)*5:88+(P.g-ADULT)*3)+'px');
+  el.innerHTML=`<i>${s===0?'🥚':p[s-1]}</i>${P.g>=DONE?'<span id="crown">👑</span>':''}`;
+  void el.offsetWidth;el.className=cls||(s===0&&P.g>0?'egg2':'');
+}
+function status(){
+  $('#title').textContent=stage()?`${PETS[P.id][2]} · ${PETS[P.id][3]}`:'🥚 누구일까요? · Кто там?';
+  $('#food').textContent=`🍖 ${food()}`;
+  $('#grow').innerHTML=Array.from({length:DONE},(_,i)=>`<i class="${i<P.g?'on':''}${i===HATCH||i===ADULT?' cut':''}"></i>`).join('');
+  $('#grow').setAttribute('aria-label',`${P.g} / ${DONE}`);
+  $('#dexh').textContent=`📖 내 동물 도감 · Мои питомцы ${Object.keys(P.dex).length}/${PETS.length}`;
+  $('#dex').innerHTML=PETS.map((p,i)=>P.dex[i]?`<button data-i="${i}" aria-label="${p[2]}">${p[1]}${P.dex[i]>1?`<small>x${P.dex[i]}</small>`:''}</button>`:'<button disabled>?</button>').join('');
+}
+/* 말풍선. ru 가 참이면 러시아어도 보여 준다 */
+let said=null;
+function talk(ko,ru,pr,showRu){
+  said=[ko,ru];
+  $('#bubble').innerHTML=`<button data-l="ko" aria-label="다시 듣기 · Ещё раз">🔊</button><span><b>${esc(ko)}</b>${showRu?`<span>${pr?`[${esc(pr)}] `:''}${esc(ru)}</span>`:''}</span>${showRu?'<button class="ru" data-l="ru" aria-label="Слушать по-русски">RU 🔈</button>':''}`;
+  $('#bubble').hidden=false;
+}
+const sayIt=(i,quiet)=>{const s=SAY[i];talk(s[1],s[2],s[3],true);if(!quiet)speak(s[1])};
+
+/* 아래쪽 : 먹이가 있으면 돌보기 단추, 없으면 게임으로 */
+function menu(){
+  ask=null;
+  if(P.g>=DONE){$('#act').innerHTML='<button class="primary" id="egg">🥚 새 알 받기 · Новое яйцо</button>';return}
+  $('#act').innerHTML=food()>0?`<button class="primary" id="care">${stage()?'🤲 돌봐 주기 · Позаботиться':'🤲 알 돌보기 · Согреть яйцо'}</button>`
+    :`<p>🍖 먹이가 없어요. 게임을 하면 먹이가 생겨요!<br>Корм закончился. Играй и получай корм!</p><a class="go" href="game.html">🎈 풍선 팡! · Лопни шарик</a><a class="go" href="train.html">🚂 글자 기차 · Поезд слов</a>`;
+}
+function request(){
+  seq++;
+  const s=stage(),egg=s===0,feed=!egg&&Math.random()<.6;
+  const pool=feed?FEED:egg?CARE.filter(c=>EGGCARE.includes(c[0])):CARE;
+  const cur=shuffle(pool).find(c=>c[1]!==prev);prev=cur[1];
+  const bad=cur[4]||'',n=egg?2:s===1?3:4;
+  const rest=shuffle(feed?FEED:CARE).filter(c=>c!==cur&&!bad.includes(c[0])).slice(0,n-1);
+  ask={cur,miss:0};
+  face();talk(cur[1],cur[2],cur[3],false);speak(cur[1]);
+  $('#act').innerHTML=`<div id="items" class="n${n}">${shuffle([cur,...rest]).map(c=>`<button data-e="${c[0]}">${c[0]}</button>`).join('')}</div>`;
+}
+function give(b){
+  if(!ask||b.classList.contains('off'))return;
+  const c=ask.cur;
+  if(b.dataset.e!==c[0]){
+    b.classList.add('off');ask.miss++;sfx.bad();face('no');
+    talk(c[1],c[2],c[3],true);speak(c[1]);          /* 틀리면 러시아어 도움말 */
+    if(ask.miss>1)[...$('#items').children].find(x=>x.dataset.e===c[0]).classList.add('hint');
+    return;
+  }
+  const feed=FEED.includes(c),before=stage();ask=null;b.classList.add('ok');
+  addFood(-1);P.g++;
+  if(P.g>=DONE)P.dex[P.id]=(P.dex[P.id]||0)+1;
+  save();status();sfx.pop(P.g);
+  talk(c[1],c[2],c[3],true);
+  if(P.g>=DONE){sfx.end();face('yes');later(()=>{sayIt(3);menu()},1100);return}
+  if(stage()!==before){
+    sfx.end();face('born');$('#act').innerHTML='';
+    if(before===0){const p=PETS[P.id];later(()=>{talk(p[4],p[5],'',true);speak(p[4]);later(menu,3200)},900)}
+    else later(()=>{sayIt(1);later(menu,1800)},900);
+    return;
+  }
+  face('yes');
+  later(()=>{sayIt(feed?0:1);later(()=>{if(food()>0)request();else menu()},1900)},900);
+}
+$('#act').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;unlock();
+  if($('#gift'))$('#gift').remove();
+  if(b.id==='care')request();
+  else if(b.id==='egg'){newEgg();seq++;$('#bubble').hidden=true;face('born');status();menu()}
+  else if(b.dataset.e)give(b);
+};
+$('#bubble').onclick=e=>{const b=e.target.closest('button');if(b&&said)speak(said[b.dataset.l==='ru'?1:0],b.dataset.l)};
+$('#pet').onclick=()=>{
+  unlock();if(ask){speak(ask.cur[1]);face('yes');return}
+  face('yes');if(stage()){const p=PETS[P.id];talk(p[4],p[5],'',true);speak(p[4])}else sfx.tick();
+};
+$('#dex').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.i){unlock();const p=PETS[b.dataset.i];speak(p[2])}};
+
+/* 시작 */
+const first=!P;
+if(first){P={id:0,g:0,dex:{},day:''};newEgg()}
+if(P.day!==today()){
+  P.day=today();save();addFood(GIFT);
+  if(!first)sayIt(5,true);
+  $('#act').insertAdjacentHTML('beforebegin',`<p id="gift" style="text-align:center;margin:0 0 10px;font-weight:700">🎁 오늘의 선물 · Подарок: 🍖 +${GIFT}</p>`);
+}
+face();status();menu();
+</script>
+</body>
+</html>

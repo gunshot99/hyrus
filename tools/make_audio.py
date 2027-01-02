@@ -1,5 +1,5 @@
 """
-data.js 에 있는 모든 한국어·러시아어 문장을 mp3 로 만들어 ../audio/ 에 저장합니다.
+data.js 와 pet-data.js 에 있는 모든 한국어·러시아어 문장을 mp3 로 만들어 ../audio/ 에 저장합니다.
 Создаёт mp3 для всех корейских и русских фраз из data.js.
 
 사용법 / Запуск:
@@ -85,6 +85,13 @@ def collect(d: dict):
         ko.add(syl(11, VOWL.index(v)))
     for b in d["BATCHIM"]:
         ko.add(b[3])
+    for name in ("FEED", "CARE", "SAY"):          # 동물 키우기
+        for it in d.get(name, []):
+            ko.add(it[1])
+            ru.add(it[2])
+    for it in d.get("PETS", []):
+        ko.update((it[2], it[4]))
+        ru.update((it[3], it[5]))
     return sorted(ko), sorted(ru)
 
 
@@ -118,6 +125,7 @@ async def main():
     force = "--force" in sys.argv
     OUT.mkdir(exist_ok=True)
     d = read_consts((ROOT / "data.js").read_text(encoding="utf-8"))
+    d.update(read_consts((ROOT / "pet-data.js").read_text(encoding="utf-8")))
     ko, ru = collect(d)
     print(f"한국어 {len(ko)}개 / русских {len(ru)}")
     sem = asyncio.Semaphore(PARALLEL)
