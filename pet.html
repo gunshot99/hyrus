@@ -224,7 +224,7 @@ function daily(hello){
   if(hello&&!ask)sayIt(5,true);
   if(!$('#gift'))$('#act').insertAdjacentHTML('beforebegin',`<p id="gift" style="text-align:center;margin:0 0 10px;font-weight:700">🎁 오늘의 선물 · Подарок: 🍖 +${GIFT}</p>`);
 }
-scene();daily(!first);face();status();menu();
+visit('pet');scene();daily(!first);face();status();menu();
 /* 게임을 하고 돌아왔을 때(뒤로 가기, 다른 탭) 먹이 수를 새로 읽는다 */
 function back(){
   const g=P.g,id=P.id;P=store.get(KEY,P);daily(true);status();

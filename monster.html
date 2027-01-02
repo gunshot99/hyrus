@@ -147,7 +147,7 @@ $('#field').addEventListener('pointerdown',e=>{const b=e.target.closest('button'
 $('#field').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&e.detail===0)press(b)});
 
 $('#title').insertAdjacentHTML('beforebegin','<div class="hero">'+[{s:0,b:0,h:0,n:1,p:0,t:0},{s:5,b:1,h:1,n:3,p:1,t:1},{s:3,b:2,h:5,n:2,p:0,t:2}].map((k,i)=>`<div class="live ${i===1?'yum':''}">${monsterSvg(k)}</div>`).join('')+'</div>');
-setup({base:6,repeat:6,count:['받은 주문','Заказов'],title:'👾 몬스터 식당',lead:'주문을 듣고 몬스터에게 음식을 줘요<br>Послушай заказ и накорми монстра',other:['game.html','🎈 풍선 팡! · Лопни шарик'],start,
+setup({base:6,kind:'monster',repeat:6,count:['받은 주문','Заказов'],title:'👾 몬스터 식당',lead:'주문을 듣고 몬스터에게 음식을 줘요<br>Послушай заказ и накорми монстра',other:['game.html','🎈 풍선 팡! · Лопни шарик'],start,
   levels:[[1,'무엇을 줄까요?','사과 주세요 · Что дать?'],[2,'몇 개 줄까요?','사과 두 개 주세요 · Сколько?'],[3,'두 가지 주문','사과 한 개하고 바나나 두 개 · Два блюда']]});
 </script>
 </body>
