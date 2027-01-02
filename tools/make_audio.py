@@ -110,8 +110,11 @@ def collect(d: dict):
 
 
 def clean(text: str, lang: str) -> str:
+    """기호를 소리 내어 읽지 않게 글자와 문장부호만 남긴다 (tools.js, index.html 의 plain() 과 같은 규칙)."""
     t = re.sub(r"\([^)]*\)", "", text)       # (설명) 제거
-    t = t.replace("...", "").replace("«", "").replace("»", "")
+    t = re.sub(r"\s*/\s*", ", ", t.replace("...", ""))   # 빗금은 쉼표로 쉬어 읽기
+    t = re.sub(r"[^\w\s.,!?-]", "", t)
+    t = re.sub(r"\s+([.,!?])", r"\1", t)
     return re.sub(r"\s+", " ", t).strip()
 
 

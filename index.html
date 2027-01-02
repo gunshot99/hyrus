@@ -102,6 +102,8 @@ if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loa
 /* 미리 만든 음성 파일(audio/)이 있으면 재생, 없으면 기기 음성으로 대체 */
 function fnv(s){const b=new TextEncoder().encode(s);let h=0x811c9dc5;for(const x of b){h^=x;h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')}
 let curAudio=null;
+/* 기기 음성이 기호를 읽지 않게 : (설명)은 빼고 빗금은 쉼표로 (tools/make_audio.py 의 clean() 과 같은 규칙) */
+const plain=t=>t.replace(/\([^)]*\)/g,'').replace(/\.\.\./g,'').replace(/\s*\/\s*/g,', ').replace(/[^\p{L}\p{N}\s.,!?-]/gu,'').replace(/\s+([.,!?])/g,'$1').replace(/\s+/g,' ').trim();
 function speak(text,lang,rate){
   if(curAudio){curAudio.pause();curAudio=null}
   if('speechSynthesis' in window)speechSynthesis.cancel();
@@ -115,7 +117,7 @@ function speak(text,lang,rate){
 function ttsSpeak(text,lang,rate){
   if(!('speechSynthesis' in window)){toast('이 기기는 소리를 지원하지 않아요 / Звук не поддерживается');return}
   speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=rate||0.85;
+  const u=new SpeechSynthesisUtterance(plain(text));u.lang=lang;u.rate=rate||0.85;
   const v=voices.find(v=>v.lang.replace('_','-').toLowerCase().startsWith(lang.slice(0,2)));
   if(v)u.voice=v;else if(voices.length)toast(lang==='ko-KR'?'한국어 음성이 설치되어 있지 않아요 / Нет корейского голоса':'Нет русского голоса');
   speechSynthesis.speak(u);

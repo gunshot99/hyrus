@@ -9,12 +9,14 @@ function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.to
 /* ===== 소리 ===== */
 const voice=new Audio();let voiceKey=0;
 const src=(t,l)=>'audio/'+l+'_'+fnv(t)+'.mp3';
+/* 기기 음성이 기호를 읽지 않게 : (설명)은 빼고 빗금은 쉼표로 (tools/make_audio.py 의 clean() 과 같은 규칙) */
+const plain=t=>t.replace(/\([^)]*\)/g,'').replace(/\.\.\./g,'').replace(/\s*\/\s*/g,', ').replace(/[^\p{L}\p{N}\s.,!?-]/gu,'').replace(/\s+([.,!?])/g,'$1').replace(/\s+/g,' ').trim();
 function speak(t,l){
   l=l||'ko';const key=++voiceKey;
   if('speechSynthesis' in window)speechSynthesis.cancel();
   const fb=e=>{
     if(key!==voiceKey||(e&&e.name==='AbortError')||!('speechSynthesis' in window))return;
-    voiceKey++;const u=new SpeechSynthesisUtterance(t);u.lang=l==='ko'?'ko-KR':'ru-RU';u.rate=.85;speechSynthesis.speak(u)};
+    voiceKey++;const u=new SpeechSynthesisUtterance(plain(t));u.lang=l==='ko'?'ko-KR':'ru-RU';u.rate=.85;speechSynthesis.speak(u)};
   voice.onerror=()=>fb();voice.src=src(t,l);
   const p=voice.play();if(p)p.catch(fb);
 }
