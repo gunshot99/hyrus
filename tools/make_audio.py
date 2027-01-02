@@ -107,7 +107,7 @@ def collect(d: dict):
     ru.update(x[3] for g in d.get("ABC", []) for x in g["l"])
     ru.update(x for n in d.get("NAMES", []) for x in n[0::2])
     ru.update(x[0] for x in d.get("FAMILY", []))
-    ru.update(x for v in d.get("GENDER", {}).values() for x in v)
+    ru.update(x for n in ("GENDER", "CHILD") for v in d.get(n, {}).values() for x in v)
     for t in d.get("TALK", []):
         (rc if t["who"] == "child" else rp).update(s["s"][0] for s in t["steps"].values())
     return sorted(ko), sorted(ru), sorted(rc), sorted(rp)

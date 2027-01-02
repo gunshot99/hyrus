@@ -34,6 +34,11 @@ h2{font-size:18px;margin:6px 0 10px}
 .sp{border:0;background:var(--pri2);color:var(--pri);border-radius:10px;min-width:44px;height:44px;font-size:17px;cursor:pointer}
 .sp small{font-size:10px;display:block;line-height:1}
 .sp:active{background:var(--pri);color:#fff}
+.kid{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#fff8e6;border:1px solid #f3e2a8;border-radius:14px;padding:10px 12px;margin-bottom:12px;font-size:15px;font-weight:700}
+.kid span{flex:1 1 150px}.kid small{display:block;font-size:12.5px;font-weight:400;color:var(--sub)}
+.kid button{flex:1 1 120px;max-width:190px;min-height:48px;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:6px 10px;font:inherit;font-size:15px;line-height:1.25;cursor:pointer}
+.kid button[aria-pressed=true]{border-color:var(--pri);background:var(--pri2);color:var(--pri)}
+@media(max-width:560px){.kid span{flex-basis:100%}.kid button{max-width:none}}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:14px}
 .tile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;cursor:pointer}
 .tile:active{background:var(--pri2)}
@@ -80,7 +85,7 @@ footer{max-width:860px;margin:10px auto;padding:0 14px;font-size:12px;color:var(
 <div id="toast"></div>
 
 <script src="visit.js?v=6d54bbbd"></script>
-<script src="data.js?v=79d7ae4a"></script>
+<script src="data.js?v=90ac2a72"></script>
 <script>
 const CONS=[
 ["ㄱ","к / г","🎒","가방","рюкзак","между «к» и «г»"],["ㄴ","н","🦋","나비","бабочка",""],["ㄷ","т / д","🌉","다리","мост","между «т» и «д»"],["ㄹ","р / ль","📻","라디오","радио","между «р» и «л»"],["ㅁ","м","🧢","모자","шапка",""],["ㅂ","п / б","👖","바지","брюки","между «п» и «б»"],["ㅅ","с","🍎","사과","яблоко","перед и — «ш»"],["ㅇ","—","🥒","오이","огурец","в начале слога не читается; в конце — «нг»"],["ㅈ","ч / дж","🚲","자전거","велосипед","между «ч» и «дж»"],["ㅊ","чх","👗","치마","юбка","с придыханием"],["ㅋ","кх","👃","코","нос","с придыханием"],["ㅌ","тх","🐰","토끼","кролик","с придыханием"],["ㅍ","пх","🍇","포도","виноград","с придыханием"],["ㅎ","х","☁️","하늘","небо",""],
@@ -124,8 +129,26 @@ function ttsSpeak(text,lang,rate){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)speak(b.dataset.say,b.dataset.lang,parseFloat(b.dataset.rate))});
 const btn=(t,l,r,label)=>`<button class="sp" data-say="${esc(t)}" data-lang="${l}" data-rate="${r}" aria-label="play">${label}</button>`;
+/* ----- 남자아이 / 여자아이 : 고르면 달라지는 러시아어 문장의 글자와 소리를 바꾼다 (고르기 전에는 둘 다 적힌 그대로) ----- */
+const inPar=new Set(Object.values(PAR).flat().map(x=>x[2]));
+const MY={...Object.fromEntries(Object.entries(GENDER).filter(([k])=>!inPar.has(k))),...CHILD};   /* 학부모 탭의 '나'는 어른이라 뺀다 */
+let kid='';try{kid=localStorage.getItem('hyrus-kid')||''}catch(e){}
+const me=ru=>MY[ru]&&kid?MY[ru][kid==='m'?1:0]:ru;
+const redraw=[];
+function kidBar(rus){
+  const a=rus.filter(r=>MY[r]);if(!a.length)return '';
+  const q=a.every(r=>CHILD[r])?'아이가 누구예요? · Кто ребёнок?':'나는 누구예요? · Кто ты?';
+  return `<div class="kid"><span>${q}<small>고르면 러시아어가 바뀌어요 · Русские фразы изменятся</small></span><button data-kid="m" aria-pressed="${kid==='m'}">👦 남자아이<small>Мальчик</small></button><button data-kid="f" aria-pressed="${kid==='f'}">👧 여자아이<small>Девочка</small></button></div>`;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-kid]');if(!b)return;
+  kid=b.dataset.kid;try{localStorage.setItem('hyrus-kid',kid)}catch(e){}
+  redraw.forEach(f=>f());
+  const n=document.querySelector(`.panel.on [data-kid="${kid}"]`);if(n)n.focus({preventScroll:true});
+});
+const ruLine=ru=>`<div class="ru">${esc(me(ru))}${MY[ru]?(kid==='m'?' 👦':kid==='f'?' 👧':' 👦👧'):''}</div>`;
 function card(e,ko,ru,pr){
-  return `<div class="card"><div class="em">${e}</div><div class="tx"><div class="ko">${esc(ko)}</div><div class="pr">[${esc(pr)}]</div><div class="ru">${esc(ru)}</div></div><div class="btns">${btn(ko,'ko-KR',0.85,'🔊')}${btn(ko,'ko-KR',0.5,'🐢')}${btn(ru,'ru-RU',0.9,'<small>RU</small>🔈')}</div></div>`;
+  return `<div class="card"><div class="em">${e}</div><div class="tx"><div class="ko">${esc(ko)}</div><div class="pr">[${esc(pr)}]</div>${ruLine(ru)}</div><div class="btns">${btn(ko,'ko-KR',0.85,'🔊')}${btn(ko,'ko-KR',0.5,'🐢')}${btn(me(ru),'ru-RU',0.9,'<small>RU</small>🔈')}</div></div>`;
 }
 
 /* ===== 탭 ===== */
@@ -139,7 +162,8 @@ function listPanel(id,title,data){
   const keys=Object.keys(data);
   const el=$('#p-'+id);
   el.innerHTML=`<h2>${title}</h2><div class="chips">${keys.map((k,i)=>`<button class="chip${i?'':' on'}" data-k="${i}">${k}</button>`).join('')}</div><div class="list"></div>`;
-  const draw=i=>{el.querySelector('.list').innerHTML=data[keys[i]].map(x=>card(...x)).join('');el.querySelectorAll('.chip').forEach((c,j)=>c.classList.toggle('on',j==i))};
+  let now=0;redraw.push(()=>draw(now));
+  const draw=i=>{now=i;el.querySelector('.list').innerHTML=kidBar(data[keys[i]].map(x=>x[2]))+data[keys[i]].map(x=>card(...x)).join('');el.querySelectorAll('.chip').forEach((c,j)=>c.classList.toggle('on',j==i))};
   el.querySelector('.chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)draw(+c.dataset.k)});
   draw(0);
 }
@@ -151,9 +175,10 @@ listPanel('parent','👪 학부모 안내 · Для родителей',PAR);
 (function(){
   const keys=Object.keys(DLG),el=$('#p-dialog');
   el.innerHTML=`<h2>🗨️ 상황별 대화 · Диалоги</h2><div class="chips">${keys.map((k,i)=>`<button class="chip${i?'':' on'}" data-k="${i}">${k}</button>`).join('')}</div><div class="list"></div>`;
+  let now=0;redraw.push(()=>draw(now));
   const draw=i=>{
-    const lines=DLG[keys[i]],first=lines[0][0];
-    el.querySelector('.list').innerHTML=lines.map(l=>`<div class="bub ${l[0]===first?'l':'r'}"><div class="who">${esc(l[0])}</div><div class="card"><div class="tx"><div class="ko">${esc(l[1])}</div><div class="pr">[${esc(l[3])}]</div><div class="ru">${esc(l[2])}</div></div><div class="btns">${btn(l[1],'ko-KR',0.85,'🔊')}${btn(l[1],'ko-KR',0.5,'🐢')}${btn(l[2],'ru-RU',0.9,'<small>RU</small>🔈')}</div></div></div>`).join('');
+    now=i;const lines=DLG[keys[i]],first=lines[0][0];
+    el.querySelector('.list').innerHTML=kidBar(lines.map(l=>l[2]))+lines.map(l=>`<div class="bub ${l[0]===first?'l':'r'}"><div class="who">${esc(l[0])}</div><div class="card"><div class="tx"><div class="ko">${esc(l[1])}</div><div class="pr">[${esc(l[3])}]</div>${ruLine(l[2])}</div><div class="btns">${btn(l[1],'ko-KR',0.85,'🔊')}${btn(l[1],'ko-KR',0.5,'🐢')}${btn(me(l[2]),'ru-RU',0.9,'<small>RU</small>🔈')}</div></div></div>`).join('');
     el.querySelectorAll('.chip').forEach((c,j)=>c.classList.toggle('on',j==i));
   };
   el.querySelector('.chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)draw(+c.dataset.k)});
@@ -253,12 +278,14 @@ qMenu();
 /* ===== 찾기 ===== */
 const ALL=[...Object.values(PH).flat(),...Object.values(VOC).flat(),...Object.values(PAR).flat(),...Object.values(DLG).flat().map(l=>['💬',l[1],l[2],l[3]])];
 $('#p-search').innerHTML=`<h2>🔍 찾기 · Поиск</h2><input type="search" id="q" placeholder="한국어 또는 русский слово..."><div id="sr"></div>`;
-$('#q').addEventListener('input',e=>{
-  const q=e.target.value.trim().toLowerCase();
+const hasRu=(ru,q)=>[ru,...(MY[ru]||[])].some(r=>r.toLowerCase().includes(q));
+function search(){
+  const q=$('#q').value.trim().toLowerCase();
   if(!q){$('#sr').innerHTML='';return}
-  const r=ALL.filter(x=>x[1].toLowerCase().includes(q)||x[2].toLowerCase().includes(q)||x[3].toLowerCase().includes(q)).slice(0,40);
-  $('#sr').innerHTML=r.length?r.map(x=>card(...x)).join(''):'<p>결과 없음 · Ничего не найдено</p>';
-});
+  const r=ALL.filter(x=>x[1].toLowerCase().includes(q)||hasRu(x[2],q)||x[3].toLowerCase().includes(q)).slice(0,40);
+  $('#sr').innerHTML=r.length?kidBar(r.map(x=>x[2]))+r.map(x=>card(...x)).join(''):'<p>결과 없음 · Ничего не найдено</p>';
+}
+$('#q').addEventListener('input',search);redraw.push(search);
 
 showTab('hangul');
 </script>

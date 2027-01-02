@@ -124,11 +124,14 @@ def check_teacher(d):
         for i in range(0, len(n), 2):
             line("NAMES", n[i], n[i + 1], "이름")
     used = {r[2] for n in ("PH", "VOC", "PAR") for v in d[n].values() for r in v} | {r[2] for v in d["DLG"].values() for r in v}
-    for k, v in d["GENDER"].items():
+    for k in used:                            # 남녀 표현을 괄호로 함께 적은 문장은 나눠 적은 것도 있어야 한다
+        if re.search(r"[а-яё]\((а|ла|на)\)|\((она|ей|её|ней|[а-яё]+(ла|лась|на))\)", k) and k not in d["GENDER"] and k not in d["CHILD"]:
+            bad.append(f"'{k}': data.js 의 GENDER(말하는 사람) 또는 CHILD(아이 이야기)에 [여자, 남자] 추가")
+    for k, v in {**d["GENDER"], **d["CHILD"]}.items():
         if k not in used:
-            bad.append(f"GENDER '{k}': data.js 에 없는 문장")
+            bad.append(f"GENDER/CHILD '{k}': data.js 에 없는 문장")
         if len(v) != 2 or any(LATIN.search(x) or HANGUL.search(x) or "(" in x for x in v):
-            bad.append(f"GENDER '{k}': [여자, 남자] 두 문장을 확인")
+            bad.append(f"GENDER/CHILD '{k}': [여자, 남자] 두 문장을 확인")
     for x in d["FAMILY"]:
         line("FAMILY", *x)
     for name, rows in d["SOS"].items():
