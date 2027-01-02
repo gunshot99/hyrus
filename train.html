@@ -43,7 +43,7 @@
 <script src="visit.js"></script>
 <script src="data.js"></script>
 <script src="tools.js?v=1"></script>
-<script src="game-common.js?v=6"></script>
+<script src="game-common.js?v=7"></script>
 <script>
 /* ===== 글자 기차 : 듣고 글자를 순서대로 눌러 단어 만들기 ===== */
 const CAR=["#ff9a9a","#9fd8ff","#a6e39a","#c9b5ff"];
@@ -98,7 +98,7 @@ function loop(now){
 $('#field').addEventListener('pointerdown',e=>{const b=e.target.closest('.block');if(b){e.preventDefault();press(b)}});
 $('#field').addEventListener('click',e=>{const b=e.target.closest('.block');if(b&&e.detail===0)press(b)});
 
-setup({base:3,title:'🚂 글자 기차',lead:'소리를 듣고 글자를 순서대로 태워요<br>Послушай слово и собери его по порядку',other:['game.html','🎈 풍선 팡! · Лопни шарик'],start,
+setup({base:3,kind:'train',title:'🚂 글자 기차',lead:'소리를 듣고 글자를 순서대로 태워요<br>Послушай слово и собери его по порядку',other:['monster.html','👾 몬스터 식당 · Кафе'],start,
   levels:[[1,'글자 보고 만들기','Собери по образцу'],[2,'듣고 단어 만들기','Собери слово на слух'],[3,'자음·모음 조립하기','Собери из букв']]});
 </script>
 </body>

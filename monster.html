@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>몬스터 식당 · Кафе для монстров | 학교 한국어 도우미</title>
+<link rel="stylesheet" href="game.css?v=4">
+<style>
+#field{position:relative;flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+#guest{position:relative;flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:center}
+#guest svg{height:100%;max-height:260px;max-width:100%;display:block;animation:come .45s ease-out}
+#guest.out svg{transition:transform .35s ease-in;transform:translateY(105%)}
+#guest .open,#guest .yuck,#guest .happy{display:none}
+#guest.eat .open,#guest.no .yuck,#guest.yum .happy{display:block}
+#guest.eat .calm,#guest.no .calm,#guest.yum .calm{display:none}
+#guest.yum .body{animation:hop .3s ease-out 2}
+#guest.no .body{animation:shake .35s}
+.body{transform-box:fill-box;transform-origin:50% 100%}
+#bite{position:absolute;left:50%;bottom:28%;font-size:34px;line-height:1;white-space:nowrap;transform:translate(-50%,0);animation:bite .55s ease-in forwards;pointer-events:none}
+#table{background:#c98d55;border-top:7px solid #e0ab76;padding:8px 10px 10px;z-index:1}
+#tray{display:flex;gap:8px;max-width:520px;margin:0 auto 8px}
+#plate{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;background:#fff;border-radius:999px;border:4px solid #dfe8f0;height:58px;overflow:hidden}
+#plate button{border:0;background:none;padding:0 1px;font-size:min(7.4vw,31px);line-height:1.1}
+#plate small{color:var(--sub);font-size:13px;text-align:center}
+#bell{flex:0 0 auto;border:0;border-bottom:4px solid #1d47b5;border-radius:16px;background:var(--pri);color:#fff;font-weight:700;font-size:15px;line-height:1.2;padding:0 12px;min-width:92px}
+#bell:disabled{background:#a9bfd6;border-color:#8ea8c2}
+#foods{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:520px;margin:0 auto}
+.food{position:relative;border:3px solid #fff;border-radius:16px;background:#fff;height:min(19vw,11.5vh,88px);min-height:46px;font-size:min(11vw,7vh,50px);line-height:1;padding:0;touch-action:none}
+.food:active{background:#eaf2ff}
+.food.no{background:#ffd0d0;border-color:var(--bad)}
+.food.hint{background:#d9f5df;border-color:var(--ok)}
+.food i{position:absolute;right:4px;top:3px;font-style:normal;font-size:17px;font-weight:700;background:var(--ok);color:#fff;border-radius:99px;padding:4px 7px}
+#say small{display:block;font-size:14px;color:var(--sub)}
+#say b{font-size:clamp(17px,5vw,22px);word-break:keep-all}
+@keyframes come{from{transform:translateY(45%)}}
+@keyframes hop{50%{transform:translateY(-14px) scale(1.05,.97)}}
+@keyframes shake{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+@keyframes bite{from{transform:translate(-50%,90px) scale(1.4)}to{transform:translate(-50%,0) scale(.3);opacity:.2}}
+@media(orientation:landscape) and (max-height:520px){
+  #field{flex-direction:row}#guest{flex:0 0 36%}#table{flex:1;border-top:0;border-left:7px solid #e0ab76;display:flex;flex-direction:column;justify-content:center}
+  #foods,#tray{width:100%}.food{height:min(20vh,80px);font-size:min(12vh,50px)}#plate{height:48px}
+}
+@media(prefers-reduced-motion:reduce){#guest svg,#guest .body{animation:none!important}}
+</style>
+</head>
+<body>
+<section class="screen" id="play">
+  <div class="hud">
+    <button class="x" id="quit" aria-label="나가기 · Выйти">✕</button>
+    <span class="sc" id="sc">0</span><span class="co" id="co"></span>
+    <span class="bar" id="bar"><i></i></span><span class="tm" id="tm">60</span>
+  </div>
+  <div id="field"></div>
+  <div class="ask"><button id="again" aria-label="다시 듣기 · Ещё раз">🔊</button><div id="say"></div></div>
+</section>
+
+<script src="visit.js"></script>
+<script src="data.js"></script>
+<script src="monster-data.js"></script>
+<script src="tools.js?v=1"></script>
+<script src="game-common.js?v=7"></script>
+<script>
+/* ===== 몬스터 식당 : 주문을 듣고 음식을 알맞게 준다 ===== */
+const MENUS=[ORDER1,ORDER2,ORDER3].map(a=>a.map(x=>({e:x[0],ko:x[1],ru:x[2],pr:x[3]})));
+const kinds=w=>[...new Set(w.e)];                          /* "🍎🍎🍌" → 🍎, 🍌 */
+const FOODS=MENUS.map(m=>[...new Set(m.flatMap(kinds))]);
+const NEAR=[["🍎","🍅"],["🍅","🍊"]];                       /* 그림이 비슷해서 같이 안 나온다 */
+const near=(a,b)=>NEAR.some(p=>p.includes(a)&&p.includes(b));
+const same=(a,b)=>[...a].sort().join()===[...b].sort().join();
+
+/* 손님 그리기 : 색, 눈 수, 머리 모양을 섞어 늘 다른 몬스터가 온다 */
+const SKIN=[["#7ed957","#4fae2c"],["#ff8fb1","#d95a83"],["#8f9bff","#5f6bdc"],["#ffb347","#dd8414"],["#5fd6d0","#2ba39d"],["#c78bff","#9450d8"]];
+const TOP=[
+  c=>`<path d="M62 46 46 12l34 20zM138 46l16-34-34 20z" fill="#fff3cf" stroke="${c}" stroke-width="4" stroke-linejoin="round"/>`,
+  c=>`<path d="M82 34Q74 12 60 10M118 34q8-22 22-24" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round"/><circle cx="58" cy="10" r="8" fill="#ffd34d"/><circle cx="142" cy="10" r="8" fill="#ffd34d"/>`,
+  c=>`<path d="M70 36 78 8l14 20 10-24 10 24 16-18 4 28z" fill="${c}"/>`,
+  c=>`<circle cx="52" cy="44" r="17" fill="${c}"/><circle cx="148" cy="44" r="17" fill="${c}"/>`];
+let lastLook='';
+function guest(){
+  let s,n,t;do{s=Math.floor(Math.random()*SKIN.length);n=1+Math.floor(Math.random()*3);t=Math.floor(Math.random()*TOP.length)}while(lastLook===''+s);
+  lastLook=''+s;
+  const [c,d]=SKIN[s],ex=[[100],[74,126],[58,100,142]][n-1],r=[25,19,15][n-1];
+  return `<svg viewBox="0 0 200 200" role="img" aria-label="몬스터 손님 · Монстр"><g class="body">${TOP[t](d)}
+  <path d="M30 150Q6 140 10 112M170 150q24-10 20-38" fill="none" stroke="${c}" stroke-width="15" stroke-linecap="round"/>
+  <path d="M28 200V108Q28 28 100 28t72 80v92z" fill="${c}" stroke="${d}" stroke-width="5"/>
+  <circle cx="48" cy="168" r="7" fill="${d}" opacity=".5"/><circle cx="155" cy="178" r="9" fill="${d}" opacity=".5"/><circle cx="150" cy="156" r="5" fill="${d}" opacity=".5"/>
+  ${ex.map(x=>`<circle cx="${x}" cy="82" r="${r}" fill="#fff"/><circle cx="${x}" cy="85" r="${r*.5}" fill="#17324d"/><circle cx="${x+r*.2}" cy="${85-r*.2}" r="${r*.17}" fill="#fff"/>`).join('')}
+  <path class="calm" d="M74 128q26 22 52 0" fill="none" stroke="#17324d" stroke-width="6" stroke-linecap="round"/>
+  <g class="open"><ellipse cx="100" cy="140" rx="36" ry="27" fill="#5b1530"/><path d="M76 121l8 13 9-16zM124 121l-8 13-9-16z" fill="#fff"/><ellipse cx="100" cy="157" rx="18" ry="9" fill="#ff6f8d"/></g>
+  <g class="happy"><path d="M66 124h68q-4 40-34 40t-34-40z" fill="#5b1530"/><path d="M78 124h12l-6 12zM110 124h12l-6 12z" fill="#fff"/><ellipse cx="100" cy="155" rx="15" ry="8" fill="#ff6f8d"/></g>
+  <g class="yuck"><path d="M70 138q10-14 20 0t20 0 20 0" fill="none" stroke="#17324d" stroke-width="6" stroke-linecap="round"/><path d="M104 138v17q9 9 18 0v-17" fill="#ff6f8d" stroke="#17324d" stroke-width="3"/></g></g></svg>`;
+}
+
+function start(level){begin(level,MENUS[level-1],{wait:false,tray:[],tries:0},()=>{next();requestAnimationFrame(loop)})}
+function next(){
+  if(!G||!G.on||G.left<=0)return;
+  const cur=draw(),need=kinds(cur),list=[...need];
+  G.tray=[];G.tries=0;G.wait=false;
+  for(const f of shuffle(FOODS[G.level-1]))if(list.length<6&&!list.includes(f)&&!list.some(x=>near(x,f)))list.push(f);
+  $('#field').innerHTML=`<div id="guest">${guest()}</div><div id="table">${G.level>1?'<div id="tray"><div id="plate"></div><button id="bell">🛎️ 드세요!<br>Подать</button></div>':''}<div id="foods">${shuffle(list).map(f=>`<button class="food" data-f="${f}">${f}</button>`).join('')}</div></div>`;
+  /* 1단계는 듣기만, 2·3단계는 글자도 보여 준다 */
+  $('#say').innerHTML=G.level===1?'<span>👂 무엇을 먹고 싶을까요?<small>Что хочет монстр?</small></span>':`<span><b>${esc(cur.ko)}</b></span>`;
+  plate();speak(cur.ko);
+}
+function plate(){
+  if(!$('#plate'))return;
+  $('#plate').innerHTML=G.tray.map((f,i)=>`<button data-i="${i}" aria-label="빼기 · Убрать ${f}">${f}</button>`).join('')||'<small>음식을 담아요 · Положи еду</small>';
+  $('#bell').disabled=!G.tray.length;
+}
+const ready=()=>G&&G.run&&G.cur&&!G.wait&&!(G.lock>0);
+function press(b){
+  if(!ready())return;
+  document.querySelectorAll('.food.no').forEach(x=>x.classList.remove('no'));
+  if(b.id==='bell'){if(G.tray.length)serve();return}
+  if(b.dataset.i){G.tray.splice(+b.dataset.i,1);plate();return}
+  if(!b.dataset.f)return;
+  if(G.level===1){G.tray=[b.dataset.f];serve(b);return}
+  if(G.tray.length<6){G.tray.push(b.dataset.f);sfx.pop(G.tray.length);plate()}
+}
+function serve(b){
+  const g=G,w=g.cur,el=$('#guest');
+  if(!same(g.tray,w.e)){
+    missed(.8);g.tray=[];plate();el.className='no';if(b)b.classList.add('no');
+    setTimeout(()=>{if(G===g&&!g.wait&&el.isConnected)el.className=''},800);
+    $('#say').innerHTML=`<span><b>${esc(w.ko)}</b><small>[${esc(w.pr)}] ${esc(w.ru)}</small></span>`;   /* 틀리면 도움말 */
+    speak(w.ko);g.heard=0;
+    if(++g.tries>1)document.querySelectorAll('.food').forEach(x=>{const n=[...w.e].filter(f=>f===x.dataset.f).length;
+      if(n&&!x.classList.contains('hint')){x.classList.add('hint');if(g.level>1)x.insertAdjacentHTML('beforeend',`<i>x${n}</i>`)}});
+    return;
+  }
+  g.wait=true;g.hits++;
+  const p=[10,16,26][g.level-1];
+  if(g.clean){g.combo++;g.best=Math.max(g.best,g.combo);g.score+=p+2*Math.min(g.combo-1,5)}else g.score+=Math.round(p/3);
+  hud();sfx.pop(g.combo);
+  $('#say').innerHTML=`<span><b>${esc(w.ko)}</b><small>${esc(w.ru)}</small></span>`;
+  el.className='eat';el.insertAdjacentHTML('beforeend',`<span id="bite">${w.e}</span>`);
+  const at=(f,ms)=>setTimeout(()=>{if(G===g&&g.on)f()},ms);
+  at(()=>{el.className='yum';if($('#bite'))$('#bite').remove();speak('맛있어요!')},550);
+  at(()=>{el.className='yum out'},1450);
+  at(next,1800);
+}
+function loop(now){
+  const g=G;if(!g||!g.run||!g.on)return;
+  const dt=Math.min((now-g.last)/1000,.1);g.last=now;
+  if(!g.wait&&!clock(g,dt))return;   /* 먹는 동안은 시간이 멈춘다 */
+  requestAnimationFrame(loop);
+}
+$('#field').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b){e.preventDefault();press(b)}});
+$('#field').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&e.detail===0)press(b)});
+
+setup({base:6,repeat:6,count:['받은 주문','Заказов'],title:'👾 몬스터 식당',lead:'주문을 듣고 몬스터에게 음식을 줘요<br>Послушай заказ и накорми монстра',other:['game.html','🎈 풍선 팡! · Лопни шарик'],start,
+  levels:[[1,'무엇을 줄까요?','사과 주세요 · Что дать?'],[2,'몇 개 줄까요?','사과 두 개 주세요 · Сколько?'],[3,'두 가지 주문','사과 한 개하고 바나나 두 개 · Два блюда']]});
+</script>
+</body>
+</html>

@@ -60,7 +60,7 @@ let G=null,GAME=null;
 /* 새 판 준비 : pool 의 단어를 섞고 3-2-1 을 센 뒤 go() 를 부른다 */
 function begin(level,pool,extra,go){
   unlock();show('play');if(G)G.on=false;
-  visit(GAME.base?'train':'balloon');
+  if(GAME.kind)visit(GAME.kind);
   G={level,pool,queue:shuffle(pool),score:0,combo:0,best:0,hits:0,miss:new Map(),left:GAME_SEC,on:true,run:false,lock:0,cur:null,clean:true,heard:0,...extra};
   $('#field').innerHTML='<div id="count"></div>';$('#field').classList.remove('lock');$('#say').innerHTML='소리를 잘 들어요!<br>Слушай внимательно!';
   hud();
@@ -88,7 +88,7 @@ function missed(sec){
 function clock(g,dt){
   g.left-=dt;
   if(g.lock>0){g.lock-=dt;if(g.lock<=0)$('#field').classList.remove('lock')}
-  g.heard+=dt;if(g.heard>4&&g.cur){g.heard=0;speak(g.cur.ko)}
+  g.heard+=dt;if(g.heard>(GAME.repeat||4)&&g.cur){g.heard=0;speak(g.cur.ko)}
   $('#tm').textContent=Math.max(0,Math.ceil(g.left));$('#bar i').style.transform=`scaleX(${Math.max(0,g.left/GAME_SEC)})`;$('#bar').classList.toggle('hurry',g.left<10);
   if(g.left<=0){finish();return false}
   return true;
@@ -159,7 +159,8 @@ async function finish(){
   if(newBest){best[abs]=g.score;store.set(BK,best)}
   last={level:abs,score:g.score,at:Date.now()};
   $('#fv').textContent=g.score;
-  $('#fi').innerHTML=`맞힌 단어 ${g.hits}개 · 최고 콤보 ${g.best}<br>Слов: ${g.hits} · Лучшая серия: ${g.best}`;
+  const cnt=GAME.count||['맞힌 단어','Слов'];
+  $('#fi').innerHTML=`${cnt[0]} ${g.hits}개 · 최고 콤보 ${g.best}<br>${cnt[1]}: ${g.hits} · Лучшая серия: ${g.best}`;
   $('#fb').textContent=newBest?'🎉 이 기기 최고 기록! · Новый рекорд!':'';
   const m=[...g.miss.values()].slice(0,8);$('#review').hidden=!m.length;
   $('#revlist').innerHTML=m.map(w=>`<div class="rev"><span class="e">${w.e}</span><span class="t"><b>${esc(w.ko)}</b><span>[${esc(w.pr)}] ${esc(w.ru)}</span></span><button data-t="${esc(w.ko)}" data-l="ko" aria-label="한국어 듣기">🔊</button><button data-t="${esc(w.ru)}" data-l="ru" aria-label="Слушать по-русски"><small>RU</small>🔈</button></div>`).join('');
@@ -198,7 +199,7 @@ $('#revlist').onclick=e=>{const b=e.target.closest('button');if(b)speak(b.datase
 $('#retry').onclick=()=>GAME.start(last.level-GAME.base);
 $('#tohome').onclick=()=>{hush();show('home');home()};
 
-/* 각 게임이 부르는 시작 함수. base : 순위 번호의 시작 (풍선 0 → 1~3, 기차 3 → 4~6) */
+/* 각 게임이 부르는 시작 함수. base : 순위 번호의 시작 (풍선 0 → 1~3, 기차 3 → 4~6, 몬스터 식당 6 → 7~9) */
 function setup(g){
   GAME=g;$('#title').textContent=g.title;$('#lead').innerHTML=g.lead;
   $('#other').href=g.other[0];$('#other').textContent=g.other[1];

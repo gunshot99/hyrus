@@ -36,7 +36,7 @@
 <script src="visit.js"></script>
 <script src="data.js"></script>
 <script src="tools.js?v=1"></script>
-<script src="game-common.js?v=6"></script>
+<script src="game-common.js?v=7"></script>
 <script>
 const COLORS=["#ff9a9a","#ffc27a","#ffe27a","#a6e39a","#9fd8ff","#c9b5ff","#ffb3dc"];
 /* ===== 게임 ===== */
@@ -96,7 +96,7 @@ function hit(b){
   }
 }
 
-setup({base:0,title:'🎈 풍선 팡!',lead:'소리를 듣고 맞는 풍선을 터뜨려요<br>Послушай слово и лопни нужный шарик',other:['train.html','🚂 글자 기차 · Поезд слов'],start,
+setup({base:0,kind:'balloon',title:'🎈 풍선 팡!',lead:'소리를 듣고 맞는 풍선을 터뜨려요<br>Послушай слово и лопни нужный шарик',other:['train.html','🚂 글자 기차 · Поезд слов'],start,
   levels:[[1,'듣고 그림 찾기','Найди картинку'],[2,'그림과 한글','Картинка и слово'],[3,'한글 읽기','Только корейские слова']]});
 </script>
 </body>

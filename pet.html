@@ -106,7 +106,7 @@ function menu(){
   ask=null;
   if(P.g>=DONE){$('#act').innerHTML='<button class="primary" id="egg">🥚 새 알 받기 · Новое яйцо</button>';return}
   $('#act').innerHTML=food()>0?`<button class="primary" id="care">${stage()?'🤲 돌봐 주기 · Позаботиться':'🤲 알 돌보기 · Согреть яйцо'}</button>`
-    :`<p>🍖 먹이가 없어요. 게임을 하면 먹이가 생겨요!<br>Корм закончился. Играй и получай корм!</p><a class="go" href="game.html">🎈 풍선 팡! · Лопни шарик</a><a class="go" href="train.html">🚂 글자 기차 · Поезд слов</a>`;
+    :`<p>🍖 먹이가 없어요. 게임을 하면 먹이가 생겨요!<br>Корм закончился. Играй и получай корм!</p><a class="go" href="game.html">🎈 풍선 팡! · Лопни шарик</a><a class="go" href="train.html">🚂 글자 기차 · Поезд слов</a><a class="go" href="monster.html">👾 몬스터 식당 · Кафе для монстров</a>`;
 }
 function request(){
   seq++;
